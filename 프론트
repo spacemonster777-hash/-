@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#f1f5f9;color:#1e293b;font-size:14px}
+:root{
+  --blue:#2563eb;--green:#16a34a;--amber:#d97706;--red:#dc2626;--purple:#7c3aed;
+  --border:#e2e8f0;--sb:220px;--hh:56px;--mob-hh:52px
+}
+
+/* ── Responsive base ── */
+.shell{display:flex;min-height:100vh}
+.sidebar{width:var(--sb);background:#0f172a;position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:300;display:flex;flex-direction:column;transition:transform .25s}
+.main{margin-left:var(--sb);flex:1;display:flex;flex-direction:column;min-height:100vh;transition:margin .25s}
+.topbar{height:var(--hh);background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:10px;position:sticky;top:0;z-index:200}
+.body{flex:1;padding:24px;overflow-y:auto}
+
+/* Mobile */
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}
+  .topbar{height:var(--mob-hh);padding:0 14px}
+  .body{padding:14px}
+  .sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:299}
+  .sb-overlay.open{display:block}
+  .mob-hide{display:none!important}
+  .g2,.g3,.metrics{grid-template-columns:1fr!important}
+  .fg-row,.fg-row3{grid-template-columns:1fr!important}
+  .proj-info-grid{grid-template-columns:1fr 1fr!important}
+  .cost-row{grid-template-columns:110px 1fr 90px 76px!important;gap:5px!important}
+  .compare-row-mobile{flex-direction:column}
+  .mob-full{width:100%!important}
+}
+@media(min-width:769px){
+  .sb-overlay{display:none!important}
+  .mob-btn{display:none!important}
+}
+
+/* ── Sidebar ── */
+.sb-brand{padding:16px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sb-mark{width:34px;height:34px;background:#2563eb;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:13px;flex-shrink:0}
+.sb-name{color:#f8fafc;font-weight:700;font-size:13px}
+.sb-sub{color:#64748b;font-size:11px;margin-top:1px}
+.sb-sec{padding:14px 14px 5px;font-size:10px;font-weight:700;color:#475569;letter-spacing:.08em;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:9px;margin:1px 8px;padding:9px 10px;border-radius:8px;cursor:pointer;color:#94a3b8;font-size:13px;transition:.15s}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#e2e8f0}
+.nav-item.active{background:rgba(37,99,235,.2);color:#93c5fd}
+.nav-item .ic{font-size:14px;width:18px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;background:#ef4444;color:#fff;border-radius:99px;padding:1px 6px;font-size:10px;font-weight:700}
+.sb-footer{margin-top:auto;padding:12px}
+.sb-role-box{background:rgba(255,255,255,.06);border-radius:10px;padding:10px}
+.sb-role-label{font-size:10px;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.sb-role-select{width:100%;background:#1e293b;color:#e2e8f0;border:1px solid rgba(255,255,255,.1);border-radius:7px;padding:6px 8px;font-size:12px;cursor:pointer;font-family:inherit}
+
+/* ── Topbar ── */
+.tb-title{font-weight:700;font-size:15px;color:#0f172a;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-pill{display:flex;align-items:center;gap:5px;border-radius:20px;padding:4px 10px;font-size:11px;font-weight:600;white-space:nowrap}
+.tb-online{background:#f0fdf4;border:1px solid #bbf7d0;color:#15803d}
+.tb-online::before{content:'';width:6px;height:6px;background:#22c55e;border-radius:50%}
+.avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;flex-shrink:0}
+.mob-menu-btn{display:none;background:none;border:none;cursor:pointer;font-size:22px;color:#64748b;padding:4px}
+@media(max-width:768px){.mob-menu-btn{display:flex;align-items:center}}
+
+/* ── Cards ── */
+.card{background:#fff;border-radius:12px;border:1px solid var(--border);padding:18px}
+.card+.card{margin-top:14px}
+.card-h{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;gap:8px}
+.card-title{font-size:14px;font-weight:700;color:#0f172a}
+.card-sub{font-size:12px;color:#64748b;margin-top:2px}
+
+/* ── Metrics ── */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.metric{background:#fff;border-radius:10px;border:1px solid var(--border);padding:14px}
+.m-label{font-size:10px;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px}
+.m-val{font-size:24px;font-weight:800;color:#0f172a;line-height:1}
+.m-delta{font-size:11px;margin-top:4px}
+.up{color:#16a34a}.dn{color:#dc2626}.neu{color:#64748b}
+
+/* ── Grid ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+
+/* ── Badge ── */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+.b-blue{background:#eff6ff;color:#1d4ed8}.b-green{background:#f0fdf4;color:#15803d}
+.b-amber{background:#fffbeb;color:#92400e}.b-red{background:#fef2f2;color:#991b1b}
+.b-purple{background:#f5f3ff;color:#5b21b6}.b-gray{background:#f3f4f6;color:#374151}
+.b-teal{background:#f0fdfa;color:#0f766e}
+
+/* ── Table ── */
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);color:#64748b;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.tbl td{padding:10px;border-bottom:1px solid #f8fafc;color:#374151;vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:#fafafa}
+@media(max-width:768px){.tbl{font-size:12px}.tbl th,.tbl td{padding:8px 6px}}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid;transition:.15s;font-family:inherit;white-space:nowrap}
+.btn-p{background:#2563eb;color:#fff;border-color:#2563eb}.btn-p:hover{background:#1d4ed8}
+.btn-o{background:#fff;color:#374151;border-color:#d1d5db}.btn-o:hover{background:#f9fafb}
+.btn-g{background:#f0fdf4;color:#15803d;border-color:#bbf7d0}
+.btn-r{background:#fef2f2;color:#dc2626;border-color:#fecaca}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-lg{padding:11px 24px;font-size:14px}
+@media(max-width:768px){.btn{padding:7px 12px;font-size:12px}.btn-lg{padding:10px 18px}}
+
+/* ── Forms ── */
+.fg{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fg-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.fl{font-size:12px;font-weight:600;color:#374151;display:flex;align-items:center;gap:4px}
+.req{color:#ef4444}
+.fi{border:1px solid #d1d5db;border-radius:8px;padding:8px 11px;font-size:13px;color:#1e293b;font-family:inherit;outline:none;transition:.15s;background:#fff;width:100%}
+.fi:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+textarea.fi{resize:vertical;min-height:72px;line-height:1.6}
+select.fi{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath fill='%236b7280' d='M5 7L0 2h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+/* LOCKED field */
+.fi-locked{background:#f8fafc;border-color:#e2e8f0;color:#64748b;cursor:not-allowed}
+.lock-tag{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;color:#7c3aed;background:#f5f3ff;padding:2px 7px;border-radius:20px;margin-left:4px}
+.fi-pre{display:flex;align-items:center;border:1px solid #d1d5db;border-radius:8px;overflow:hidden;transition:.15s}
+.fi-pre:focus-within{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.fi-pre span{background:#f8fafc;padding:7px 10px;font-size:13px;color:#64748b;border-right:1px solid #d1d5db;flex-shrink:0;white-space:nowrap}
+.fi-pre input{border:none;outline:none;padding:7px 10px;font-size:13px;flex:1;background:transparent;color:#1e293b;font-family:inherit;min-width:0}
+.fi-hint{font-size:11px;color:#94a3b8;margin-top:2px}
+
+/* ── Progress ── */
+.prog{background:#e5e7eb;border-radius:99px;height:6px;overflow:hidden}
+.prog-bar{height:100%;border-radius:99px}
+
+/* ── Tabs ── */
+.tabs{display:flex;gap:2px;background:#f1f5f9;border-radius:10px;padding:3px;margin-bottom:16px;overflow-x:auto}
+.tab{flex:1;min-width:max-content;padding:7px 10px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;color:#64748b;text-align:center;transition:.15s;white-space:nowrap}
+.tab.active{background:#fff;color:#1e293b;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+
+/* ── Step nav ── */
+.stepnav{display:flex;gap:0;background:#f8fafc;border-radius:12px;padding:4px;margin-bottom:18px;overflow-x:auto}
+.step-btn{flex:1;min-width:52px;padding:8px 4px;text-align:center;border-radius:8px;cursor:pointer;transition:.15s;font-size:11px;font-weight:500;color:#64748b;white-space:nowrap}
+.step-btn.s-done{color:#16a34a}
+.step-btn.s-active{background:#fff;color:#2563eb;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.step-num{display:block;font-size:15px;font-weight:800;line-height:1}
+.step-lbl{display:block;font-size:10px;margin-top:2px}
+
+/* ── Modal ── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:500;align-items:flex-end;justify-content:center;padding:0}
+.modal-bg.open{display:flex}
+@media(min-width:769px){.modal-bg{align-items:center;padding:20px}}
+.modal{background:#fff;border-radius:16px 16px 0 0;width:100%;max-height:92vh;overflow-y:auto}
+@media(min-width:769px){.modal{border-radius:16px;max-width:700px;max-height:88vh}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);position:sticky;top:0;background:#fff;z-index:1}
+.modal-title{font-size:15px;font-weight:800;color:#0f172a}
+.modal-close{width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:#fff;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;color:#64748b;flex-shrink:0}
+.modal-body{padding:20px}
+.modal-foot{padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+
+/* ── Lock / Role screens ── */
+.lockscreen{display:none;position:fixed;inset:0;background:rgba(15,23,42,.85);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.lockscreen.open{display:flex}
+.lock-box{background:#fff;border-radius:20px;padding:32px 28px;width:90%;max-width:360px;text-align:center}
+.lock-icon{font-size:36px;margin-bottom:12px}
+.lock-title{font-size:18px;font-weight:800;color:#0f172a;margin-bottom:4px}
+.lock-sub{font-size:13px;color:#64748b;margin-bottom:20px}
+.lock-err{font-size:12px;color:#dc2626;margin-top:7px;min-height:16px}
+.role-screen{display:none;position:fixed;inset:0;background:#f1f5f9;z-index:900;align-items:center;justify-content:center;overflow-y:auto;padding:20px}
+.role-screen.open{display:flex}
+.role-box{text-align:center;max-width:480px;width:100%}
+.role-box h1{font-size:24px;font-weight:900;color:#0f172a;margin-bottom:5px}
+.role-box p{font-size:13px;color:#64748b;margin-bottom:24px}
+.role-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.role-card{background:#fff;border:2px solid var(--border);border-radius:14px;padding:16px;cursor:pointer;transition:.2s;text-align:left}
+.role-card:hover{border-color:#2563eb;transform:translateY(-2px);box-shadow:0 8px 24px rgba(37,99,235,.12)}
+.role-card-icon{font-size:26px;margin-bottom:8px}
+.role-card-name{font-size:13px;font-weight:700;color:#0f172a}
+.role-card-desc{font-size:11px;color:#64748b;margin-top:2px}
+
+/* ── Alert ── */
+.alert{border-radius:10px;padding:12px 14px;display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;font-size:13px}
+.alert-r{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
+.alert-a{background:#fffbeb;border:1px solid #fde68a;color:#92400e}
+.alert-g{background:#f0fdf4;border:1px solid #bbf7d0;color:#15803d}
+.alert-b{background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8}
+
+/* ── Section divider ── */
+.sdiv{display:flex;align-items:center;gap:8px;margin:14px 0 10px}
+.sdiv-line{flex:1;height:1px;background:#f1f5f9}
+.sdiv-label{font-size:10px;font-weight:700;color:#94a3b8;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+
+/* ── Toggle ── */
+.tog-row{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#f8fafc;border-radius:8px;margin-bottom:6px;gap:10px}
+.tog{width:36px;height:20px;background:#e2e8f0;border-radius:99px;position:relative;cursor:pointer;transition:.2s;flex-shrink:0}
+.tog.on{background:#2563eb}
+.tog::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tog.on::after{left:18px}
+
+/* ── Cost rows ── */
+.cost-row{display:grid;grid-template-columns:130px 1fr 110px 86px;gap:8px;align-items:center;padding:8px 10px;background:#fafafa;border:1px solid #f1f5f9;border-radius:8px;margin-bottom:5px}
+.cost-row.locked-row{background:#f5f3ff;border-color:#ddd6fe}
+.cost-label{font-size:13px;font-weight:500}
+.cost-hint{font-size:11px;color:#94a3b8;margin-top:1px}
+
+/* ── Compare ── */
+.cmp-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px;position:relative}
+.cmp-card.rec{border:2px solid #2563eb}
+.rec-badge{position:absolute;top:-10px;left:14px;background:#2563eb;color:#fff;font-size:10px;font-weight:700;padding:2px 10px;border-radius:20px}
+.cmp-price{font-size:20px;font-weight:900;color:#1d4ed8;margin:10px 0}
+.cmp-row{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px solid #f8fafc}
+.cmp-row:last-child{border-bottom:none}
+.cmp-row span:first-child{color:#64748b}
+
+/* ── API block ── */
+.api-block{background:#0f172a;border-radius:10px;padding:14px;margin-top:10px}
+.api-code{font-family:'Courier New',monospace;font-size:11px;color:#94a3b8;white-space:pre-wrap;line-height:1.7}
+.api-key-input{flex:1;background:#1e293b;border:1px solid rgba(255,255,255,.1);color:#e2e8f0;border-radius:8px;padding:9px 12px;font-family:'Courier New',monospace;font-size:12px;outline:none;min-width:0}
+.api-key-input:focus{border-color:#2563eb}
+
+/* ── Unit price highlight ── */
+.unit-price-box{background:linear-gradient(135deg,#eff6ff,#f5f3ff);border:1px solid #bfdbfe;border-radius:10px;padding:14px;margin-bottom:14px}
+.unit-price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:768px){.unit-price-grid{grid-template-columns:1fr 1fr}}
+.unit-price-item{text-align:center}
+.unit-price-val{font-size:18px;font-weight:800;color:#2563eb}
+.unit-price-label{font-size:11px;color:#64748b;margin-top:2px}
+
+/* ── Pages ── */
+.page{display:none}.page.active{display:block}
+.risk-h{color:#dc2626;font-weight:700}.risk-m{color:#d97706;font-weight:700}.risk-l{color:#16a34a;font-weight:700}
+
+/* ── Misc ── */
+.scroll-x{overflow-x:auto}
+.notif-dot{position:relative}
+.notif-dot::after{content:'';position:absolute;top:0;right:0;width:8px;height:8px;background:#ef4444;border-radius:50%;border:2px solid #fff}
+.proj-info-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.upload-zone{border:2px dashed #d1d5db;border-radius:10px;padding:14px;text-align:center;cursor:pointer;color:#64748b;font-size:13px;transition:.15s}
+.upload-zone:hover{border-color:#2563eb;color:#2563eb;background:#f8fbff}
+
+/* Mobile card list */
+.mob-card-list{display:flex;flex-direction:column;gap:10px}
+.mob-proj-card{background:#fff;border-radius:12px;border:1px solid var(--border);padding:14px}
+.mob-proj-card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.mob-proj-card-title{font-size:14px;font-weight:700;color:#0f172a}
+.mob-proj-card-meta{font-size:12px;color:#64748b;margin-top:2px}
+.mob-proj-card-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px}
+.mob-proj-card-item label{display:block;font-size:10px;color:#94a3b8;font-weight:600;text-transform:uppercase;margin-bottom:2px}
+.mob-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+
+/* Bottom nav (mobile) */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);z-index:250;padding:6px 0 env(safe-area-inset-bottom)}
+@media(max-width:768px){.bottom-nav{display:flex}.body{padding-bottom:72px}}
+.bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:4px 0;color:#94a3b8;font-size:10px;font-weight:500;transition:.15s}
+.bnav-item.active{color:#2563eb}
+.bnav-icon{font-size:20px;line-height:1}
+</style>
+</head>
+<body>
+
+<!-- Sidebar overlay (mobile) -->
+<div class="sb-overlay" id="sbOverlay" onclick="closeSidebar()"></div>
+
+<!-- ROLE SELECT -->
+<div class="role-screen open" id="roleScreen">
+  <div class="role-box">
+    <div style="width:48px;height:48px;background:#2563eb;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:18px;margin:0 auto 14px">GM</div>
+    <h1>시공 파트너 입찰 시스템</h1>
+    <p>공간몬스터 · 역할을 선택하세요</p>
+    <div class="role-cards">
+      <div class="role-card" onclick="loginRole('admin')"><div class="role-card-icon">🏢</div><div class="role-card-name">본사 관리자</div><div class="role-card-desc">프로젝트 생성·검수·낙찰</div></div>
+      <div class="role-card" onclick="loginRole('partner')"><div class="role-card-icon">🔨</div><div class="role-card-name">파트너사</div><div class="role-card-desc">입찰 확인·견적 제출</div></div>
+      <div class="role-card" onclick="loginRole('client')"><div class="role-card-icon">👤</div><div class="role-card-name">고객</div><div class="role-card-desc">견적 비교·업체 선택</div></div>
+      <div class="role-card" onclick="loginRole('manager')"><div class="role-card-icon">🔍</div><div class="role-card-name">운영 매니저</div><div class="role-card-desc">현장 검수·분쟁 관리</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- LOCK SCREEN -->
+<div class="lockscreen" id="lockScreen">
+  <div class="lock-box">
+    <div class="lock-icon">🔒</div>
+    <div class="lock-title">본사 관리자 인증</div>
+    <div class="lock-sub">비밀번호를 입력하세요.</div>
+    <input class="fi" type="password" id="pwInput" placeholder="비밀번호" style="text-align:center;letter-spacing:3px" onkeydown="if(event.key==='Enter')checkPw()">
+    <div class="lock-err" id="pwErr"></div>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="btn btn-o" style="flex:1" onclick="cancelLock()">취소</button>
+      <button class="btn btn-p" style="flex:1" onclick="checkPw()">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-bg" id="modalProject">
+  <div class="modal">
+    <div class="modal-head"><div><div class="modal-title" id="mProjTitle">프로젝트 상세</div><div style="font-size:12px;color:#64748b;margin-top:2px" id="mProjSub"></div></div><button class="modal-close" onclick="closeModal('modalProject')">✕</button></div>
+    <div class="modal-body" id="mProjBody"></div>
+    <div class="modal-foot" id="mProjFoot"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalPartner">
+  <div class="modal">
+    <div class="modal-head"><div><div class="modal-title" id="mPartTitle">파트너사 상세</div></div><button class="modal-close" onclick="closeModal('modalPartner')">✕</button></div>
+    <div class="modal-body" id="mPartBody"></div>
+    <div class="modal-foot"><button class="btn btn-r btn-sm" onclick="closeModal('modalPartner')">제한 설정</button><button class="btn btn-o btn-sm" onclick="closeModal('modalPartner')">닫기</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalBid">
+  <div class="modal">
+    <div class="modal-head"><div><div class="modal-title">견적 검수 — 강남 오피스</div><div style="font-size:12px;color:#64748b;margin-top:2px">㈜대한인테리어 제출</div></div><button class="modal-close" onclick="closeModal('modalBid')">✕</button></div>
+    <div class="modal-body">
+      <div class="alert alert-b">본사 검수 중 · 아직 고객 미공개</div>
+      <div class="g2" style="margin-bottom:14px">
+        <div style="background:#eff6ff;border-radius:10px;padding:14px;text-align:center"><div style="font-size:11px;color:#3b82f6;font-weight:600;margin-bottom:3px">총 견적</div><div style="font-size:22px;font-weight:900;color:#1d4ed8">₩87,500,000</div></div>
+        <div style="background:#f8fafc;border-radius:10px;padding:14px"><div style="font-size:12px;color:#64748b;margin-bottom:6px;font-weight:600">일정</div><div style="font-size:13px">기간: <b>96일</b></div><div style="font-size:13px;margin-top:3px">착공: <b>2025.03.10</b></div><div style="font-size:13px;margin-top:3px">AS: <b>24개월</b></div></div>
+      </div>
+      <div class="sdiv"><div class="sdiv-line"></div><div class="sdiv-label">공종별 내역</div><div class="sdiv-line"></div></div>
+      <table class="tbl" style="margin-bottom:14px">
+        <thead><tr><th>공종</th><th>금액</th><th>포함</th></tr></thead>
+        <tbody>
+          <tr><td>철거</td><td>4,200,000</td><td><span class="badge b-green">포함</span></td></tr>
+          <tr><td>목공</td><td>18,000,000</td><td><span class="badge b-green">포함</span></td></tr>
+          <tr><td>전기</td><td>12,500,000</td><td><span class="badge b-green">포함</span></td></tr>
+          <tr><td>설비</td><td>6,800,000</td><td><span class="badge b-green">포함</span></td></tr>
+          <tr><td>냉난방</td><td>9,200,000</td><td><span class="badge b-green">포함</span></td></tr>
+          <tr><td>소방</td><td>3,100,000</td><td><span class="badge b-green">포함</span></td></tr>
+          <tr><td>도장/바닥</td><td>11,400,000</td><td><span class="badge b-green">포함</span></td></tr>
+          <tr><td>가구</td><td>14,800,000</td><td><span class="badge b-green">포함</span></td></tr>
+          <tr><td>간판 <span class="badge b-purple" style="font-size:9px">본사확정</span></td><td>3,500,000</td><td><span class="badge b-teal">확정</span></td></tr>
+          <tr><td>청소/폐기물</td><td>2,100,000</td><td><span class="badge b-green">포함</span></td></tr>
+        </tbody>
+      </table>
+      <div class="fg"><label class="fl">검수 메모 (내부)</label><textarea class="fi" placeholder="본사 검수 의견..." style="min-height:70px"></textarea></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-r btn-sm" onclick="closeModal('modalBid')">반려</button><button class="btn btn-o btn-sm" onclick="closeModal('modalBid')">닫기</button><button class="btn btn-g btn-sm" onclick="closeModal('modalBid');showToast('✅ 고객 공개 완료')">검수 승인 → 공개</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalIssue">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-head"><div class="modal-title">이슈 등록</div><button class="modal-close" onclick="closeModal('modalIssue')">✕</button></div>
+    <div class="modal-body">
+      <div class="fg"><label class="fl">이슈 유형<span class="req">*</span></label><select class="fi"><option>긴급</option><option>주의</option><option>일반</option></select></div>
+      <div class="fg"><label class="fl">이슈 제목<span class="req">*</span></label><input class="fi" placeholder="예: 전기 증설 추가 비용 발생"></div>
+      <div class="fg"><label class="fl">상세 내용<span class="req">*</span></label><textarea class="fi"></textarea></div>
+      <div class="fg-row">
+        <div class="fg"><label class="fl">예상 추가 비용</label><div class="fi-pre"><span>₩</span><input type="number" placeholder="2300000"></div></div>
+        <div class="fg"><label class="fl">증빙 첨부</label><div class="upload-zone" style="padding:9px">📎 파일</div></div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-o btn-sm" onclick="closeModal('modalIssue')">취소</button><button class="btn btn-p btn-sm" onclick="closeModal('modalIssue');showToast('이슈가 등록되었습니다.')">등록</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalSelectConfirm">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-head"><div class="modal-title">업체 선택 확정</div><button class="modal-close" onclick="closeModal('modalSelectConfirm')">✕</button></div>
+    <div class="modal-body">
+      <div class="alert alert-g">㈜대한인테리어를 선정하시겠습니까?</div>
+      <div style="background:#f8fafc;border-radius:10px;padding:14px;font-size:13px;display:flex;flex-direction:column;gap:7px">
+        <div style="display:flex;justify-content:space-between"><span style="color:#64748b">업체명</span><b>㈜대한인테리어</b></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:#64748b">견적</span><b style="color:#2563eb">₩ 87,500,000</b></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:#64748b">공사기간</span><b>96일</b></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:#64748b">AS</span><b>24개월</b></div>
+      </div>
+      <div class="fg" style="margin-top:12px"><label class="fl">추가 요청사항</label><textarea class="fi" placeholder="전달 사항이 있으면 작성하세요."></textarea></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-o btn-sm" onclick="closeModal('modalSelectConfirm')">취소</button><button class="btn btn-p btn-sm" onclick="closeModal('modalSelectConfirm');showToast('✅ 업체 선정 완료!')">선정 확정</button></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" style="position:fixed;bottom:80px;right:16px;background:#0f172a;color:#fff;border-radius:10px;padding:11px 18px;font-size:13px;font-weight:600;z-index:9999;transform:translateY(60px);transition:.3s;opacity:0;max-width:calc(100vw - 32px)"></div>
+
+<!-- ══ MAIN SHELL ══ -->
+<div class="shell">
+
+<!-- Sidebar -->
+<nav class="sidebar" id="sidebar">
+  <div class="sb-brand">
+    <div class="sb-mark">GM</div>
+    <div><div class="sb-name">공간몬스터</div><div class="sb-sub" id="sbRoleLabel">본사 관리자</div></div>
+    <button class="mob-btn" onclick="closeSidebar()" style="margin-left:auto;background:none;border:none;cursor:pointer;color:#64748b;font-size:20px;padding:2px">✕</button>
+  </div>
+  <div id="navMenu"></div>
+  <div class="sb-footer">
+    <div class="sb-role-box">
+      <div class="sb-role-label">권한 전환 (데모)</div>
+      <select class="sb-role-select" id="roleSwitch" onchange="switchRole(this.value)">
+        <option value="admin">본사 관리자</option>
+        <option value="partner">파트너사</option>
+        <option value="client">고객</option>
+        <option value="manager">운영 매니저</option>
+      </select>
+    </div>
+  </div>
+</nav>
+
+<!-- Main -->
+<div class="main">
+  <div class="topbar">
+    <button class="mob-menu-btn" onclick="openSidebar()">☰</button>
+    <div class="tb-title" id="topTitle">대시보드</div>
+    <div class="tb-pill tb-online mob-hide" id="topRolePill">본사 관리자</div>
+    <div style="cursor:pointer;font-size:18px" class="notif-dot">🔔</div>
+    <div class="avatar" id="topAvatar" style="background:#2563eb">김</div>
+  </div>
+
+  <div class="body">
+
+<!-- ══════ ADMIN PAGES ══════ -->
+
+<!-- 대시보드 -->
+<div class="page active" id="pg-dashboard">
+  <div style="margin-bottom:16px"><div style="font-size:18px;font-weight:800">운영 대시보드</div><div style="font-size:12px;color:#64748b;margin-top:2px">오늘 기준 전체 현황</div></div>
+  <div class="metrics">
+    <div class="metric"><div class="m-label">진행 프로젝트</div><div class="m-val">24</div><div class="m-delta up">↑ 이번주 +3</div></div>
+    <div class="metric"><div class="m-label">입찰 진행중</div><div class="m-val">12</div><div class="m-delta neu">마감임박 <b style="color:#d97706">3건</b></div></div>
+    <div class="metric"><div class="m-label">선택 대기</div><div class="m-val">5</div><div class="m-delta up">전환율 68%</div></div>
+    <div class="metric"><div class="m-label">시공 진행</div><div class="m-val">7</div><div class="m-delta dn">지연 1건</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-h"><div><div class="card-title">최근 프로젝트</div></div><button class="btn btn-o btn-sm" onclick="navTo('pg-projects')">전체</button></div>
+      <div class="mob-card-list">
+        <div class="mob-proj-card">
+          <div class="mob-proj-card-header"><div><div class="mob-proj-card-title">성수 카페 리노베이션</div><div class="mob-proj-card-meta">서울 성동구 · 82㎡</div></div><span class="badge b-blue">입찰중</span></div>
+          <div class="mob-proj-card-grid"><div><label>리스크</label><span class="risk-h">상</span></div><div><label>입찰</label><span>5/8</span></div></div>
+          <div class="mob-actions"><button class="btn btn-o btn-sm" onclick="openProjectModal('성수 카페 리노베이션','서울 성동구 · 82㎡ · F&B')">상세</button></div>
+        </div>
+        <div class="mob-proj-card">
+          <div class="mob-proj-card-header"><div><div class="mob-proj-card-title">강남 오피스 인테리어</div><div class="mob-proj-card-meta">서울 강남구 · 210㎡</div></div><span class="badge b-amber">검수중</span></div>
+          <div class="mob-proj-card-grid"><div><label>리스크</label><span class="risk-m">중</span></div><div><label>입찰</label><span>7/7</span></div></div>
+          <div class="mob-actions"><button class="btn btn-o btn-sm" onclick="openProjectModal('강남 오피스 인테리어','서울 강남구 · 210㎡')">상세</button><button class="btn btn-p btn-sm" onclick="navTo('pg-compare-admin')">비교</button></div>
+        </div>
+        <div class="mob-proj-card">
+          <div class="mob-proj-card-header"><div><div class="mob-proj-card-title">판교 IT기업 사무실</div><div class="mob-proj-card-meta">경기 성남시 · 430㎡</div></div><span class="badge b-purple">시공중</span></div>
+          <div class="mob-proj-card-grid"><div><label>리스크</label><span class="risk-m">중</span></div><div><label>공정률</label><span style="color:#2563eb;font-weight:700">62%</span></div></div>
+          <div class="mob-actions"><button class="btn btn-o btn-sm" onclick="navTo('pg-construction')">진행관리</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div class="card-title">입찰 현황 요약</div></div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:13px"><span>성수 카페</span><span style="color:#64748b;font-size:11px">5/8</span></div><div class="prog"><div class="prog-bar" style="width:62%;background:#2563eb"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:13px"><span>강남 오피스</span><span style="color:#64748b;font-size:11px">7/7</span></div><div class="prog"><div class="prog-bar" style="width:100%;background:#16a34a"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:13px"><span>마포 레스토랑</span><span style="color:#64748b;font-size:11px">2/6</span></div><div class="prog"><div class="prog-bar" style="width:33%;background:#d97706"></div></div></div>
+      </div>
+      <div style="margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">
+        <div style="background:#f8fafc;border-radius:8px;padding:10px"><div style="font-size:18px;font-weight:800;color:#2563eb">78%</div><div style="font-size:10px;color:#64748b;margin-top:2px">입찰참여율</div></div>
+        <div style="background:#f8fafc;border-radius:8px;padding:10px"><div style="font-size:18px;font-weight:800;color:#16a34a">68%</div><div style="font-size:10px;color:#64748b;margin-top:2px">선택전환율</div></div>
+        <div style="background:#f8fafc;border-radius:8px;padding:10px"><div style="font-size:18px;font-weight:800;color:#7c3aed">4.2</div><div style="font-size:10px;color:#64748b;margin-top:2px">평균입찰수</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="alert alert-r" style="margin-top:14px"><span style="font-size:18px;flex-shrink:0">⚠</span><div><b>리스크 알림</b> — 성수 카페: 배관 누수 가능성. 판교 IT: 전기 증설 추가 견적 접수</div></div>
+</div>
+
+<!-- 프로젝트 관리 -->
+<div class="page" id="pg-projects">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+    <div><div style="font-size:18px;font-weight:800">프로젝트 관리</div><div style="font-size:12px;color:#64748b;margin-top:2px">현장 정보 등록 및 입찰 요청</div></div>
+    <button class="btn btn-p btn-sm" onclick="navTo('pg-newproject')">+ 등록</button>
+  </div>
+  <div class="mob-card-list">
+    <div class="mob-proj-card" style="border-left:4px solid #2563eb">
+      <div class="mob-proj-card-header"><div><div class="mob-proj-card-title">성수 카페 리노베이션</div><div class="mob-proj-card-meta">㈜블루웨이브 · 서울 성동구 · 82㎡</div></div><span class="badge b-blue">입찰중</span></div>
+      <div class="mob-proj-card-grid">
+        <div><label>리스크</label><span class="risk-h">상</span></div>
+        <div><label>입찰현황</label><span>5/8</span></div>
+        <div><label>면적단가</label><span style="color:#2563eb;font-weight:600">95만/㎡</span></div>
+        <div><label>간판비용</label><span style="color:#7c3aed;font-weight:600">350만 (확정)</span></div>
+      </div>
+      <div class="mob-actions"><button class="btn btn-o btn-sm" onclick="openProjectModal('성수 카페 리노베이션','서울 성동구 · 82㎡ · F&B')">상세</button><button class="btn btn-p btn-sm" onclick="navTo('pg-bids')">입찰관리</button></div>
+    </div>
+    <div class="mob-proj-card" style="border-left:4px solid #f59e0b">
+      <div class="mob-proj-card-header"><div><div class="mob-proj-card-title">강남 오피스 인테리어</div><div class="mob-proj-card-meta">테크스타트㈜ · 서울 강남구 · 210㎡</div></div><span class="badge b-amber">검수중</span></div>
+      <div class="mob-proj-card-grid">
+        <div><label>리스크</label><span class="risk-m">중</span></div>
+        <div><label>입찰현황</label><span>7/7</span></div>
+        <div><label>면적단가</label><span style="color:#2563eb;font-weight:600">42만/㎡</span></div>
+        <div><label>간판비용</label><span style="color:#7c3aed;font-weight:600">500만 (확정)</span></div>
+      </div>
+      <div class="mob-actions"><button class="btn btn-o btn-sm" onclick="openProjectModal('강남 오피스 인테리어','서울 강남구 · 210㎡')">상세</button><button class="btn btn-o btn-sm" onclick="openBidModal()">견적검수</button></div>
+    </div>
+    <div class="mob-proj-card" style="border-left:4px solid #16a34a">
+      <div class="mob-proj-card-header"><div><div class="mob-proj-card-title">홍대 베이커리 공사</div><div class="mob-proj-card-meta">달콤한아침 · 서울 마포구 · 55㎡</div></div><span class="badge b-green">낙찰완료</span></div>
+      <div class="mob-proj-card-grid">
+        <div><label>리스크</label><span class="risk-l">하</span></div>
+        <div><label>면적단가</label><span style="color:#2563eb;font-weight:600">75만/㎡</span></div>
+      </div>
+      <div class="mob-actions"><button class="btn btn-o btn-sm" onclick="openProjectModal('홍대 베이커리 공사','서울 마포구 · 55㎡ · F&B')">상세</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- 새 프로젝트 등록 (핵심: 면적단가 + 간판비용 고정) -->
+<div class="page" id="pg-newproject">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+    <button class="btn btn-o btn-sm" onclick="navTo('pg-projects')">← 뒤로</button>
+    <div><div style="font-size:18px;font-weight:800">새 프로젝트 등록</div><div style="font-size:12px;color:#64748b;margin-top:2px">현장 정보를 입력하고 입찰을 발행합니다.</div></div>
+  </div>
+
+  <div class="g2">
+    <div>
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-title" style="margin-bottom:12px">기본 정보</div>
+        <div class="fg"><label class="fl">프로젝트명 <span class="req">*</span></label><input class="fi" placeholder="예: 성수 카페 리노베이션"></div>
+        <div class="fg-row">
+          <div class="fg"><label class="fl">고객명 <span class="req">*</span></label><input class="fi" placeholder="고객사명"></div>
+          <div class="fg"><label class="fl">업종</label><select class="fi"><option>F&B</option><option>오피스</option><option>뷰티</option><option>리테일</option></select></div>
+        </div>
+        <div class="fg"><label class="fl">현장 주소 <span class="req">*</span></label><input class="fi" placeholder="서울특별시 ..."></div>
+        <div class="fg-row">
+          <div class="fg"><label class="fl">희망 오픈일</label><input class="fi" type="date"></div>
+          <div class="fg"><label class="fl">입찰 마감일</label><input class="fi" type="date"></div>
+        </div>
+      </div>
+
+      <!-- ★ 면적단가 & 간판비용 섹션 -->
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-h" style="margin-bottom:10px">
+          <div><div class="card-title">면적단가 및 간판 비용 설정</div><div class="card-sub">본사에서 직접 설정하는 항목으로 파트너사 수정 불가</div></div>
+          <span class="badge b-purple">본사 확정</span>
+        </div>
+        <div class="alert alert-b" style="font-size:12px;padding:10px 12px">이 섹션에서 입력한 값은 파트너사 견적서에 <b>잠금 상태로 표시</b>되며 수정할 수 없습니다.</div>
+
+        <!-- 면적단가 -->
+        <div class="sdiv"><div class="sdiv-line"></div><div class="sdiv-label">면적 단가 설정</div><div class="sdiv-line"></div></div>
+        <div class="fg-row3" style="margin-bottom:8px">
+          <div class="fg"><label class="fl">전용면적 (㎡) <span class="req">*</span></label><input class="fi" id="areaInput" type="number" placeholder="210" oninput="calcUnitPrices()"></div>
+          <div class="fg"><label class="fl">실측면적 (㎡)</label><input class="fi" type="number" placeholder="218"></div>
+          <div class="fg"><label class="fl">기준 면적</label><select class="fi" onchange="calcUnitPrices()"><option>전용면적</option><option>실측면적</option><option>공급면적</option></select></div>
+        </div>
+        <div class="fg-row" style="margin-bottom:4px">
+          <div class="fg"><label class="fl">공사 단가 (원/㎡) <span class="req">*</span></label><div class="fi-pre"><span>₩</span><input type="number" id="unitPriceInput" placeholder="420000" oninput="calcUnitPrices()"></div><div class="fi-hint">시공 전체 기준 단가 (간판 제외)</div></div>
+          <div class="fg"><label class="fl">단가 산정 근거</label><select class="fi"><option>당사 내부 기준표</option><option>실거래 시세 기반</option><option>견적 평균값</option><option>직접 입력</option></select></div>
+        </div>
+
+        <!-- 단가 계산 미리보기 -->
+        <div class="unit-price-box" id="unitPreview" style="display:none">
+          <div style="font-size:12px;font-weight:700;color:#1d4ed8;margin-bottom:8px">📐 면적단가 자동 계산</div>
+          <div class="unit-price-grid">
+            <div class="unit-price-item"><div class="unit-price-val" id="prevArea">—</div><div class="unit-price-label">기준 면적 (㎡)</div></div>
+            <div class="unit-price-item"><div class="unit-price-val" id="prevUnit">—</div><div class="unit-price-label">단가 (원/㎡)</div></div>
+            <div class="unit-price-item"><div class="unit-price-val" id="prevTotal">—</div><div class="unit-price-label">기준 총액 (VAT별도)</div></div>
+          </div>
+          <div style="font-size:11px;color:#3b82f6;margin-top:8px;text-align:center">※ 실제 견적은 파트너사 세부 공종 합계를 기준으로 합니다</div>
+        </div>
+
+        <!-- 간판 비용 -->
+        <div class="sdiv"><div class="sdiv-line"></div><div class="sdiv-label">간판 비용 (본사 확정)</div><div class="sdiv-line"></div></div>
+        <div class="fg-row">
+          <div class="fg">
+            <label class="fl">간판 공사 금액 <span class="req">*</span> <span class="lock-tag">🔒 잠금</span></label>
+            <div class="fi-pre"><span>₩</span><input type="number" id="signAmt" placeholder="3500000" oninput="calcSign()"></div>
+            <div class="fi-hint">파트너사 견적서에 고정값으로 삽입됩니다</div>
+          </div>
+          <div class="fg">
+            <label class="fl">간판 유형</label>
+            <select class="fi">
+              <option>LED 채널 간판</option><option>돌출 간판</option><option>어닝 간판</option>
+              <option>필름 시트</option><option>기타 (직접 입력)</option>
+            </select>
+          </div>
+        </div>
+        <div class="fg">
+          <label class="fl">간판 비용 산정 근거</label>
+          <textarea class="fi" placeholder="예: 외부 채널 LED 간판 1식 (2.4m×0.6m), 시공비 포함 ₩3,500,000 — 공간몬스터 파트너 제작사 단가 기준" style="min-height:60px"></textarea>
+        </div>
+        <div id="signPreview" style="display:none;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:8px;padding:10px;margin-top:4px">
+          <div style="font-size:12px;color:#5b21b6;font-weight:700">🔒 파트너사 견적서 고정 항목</div>
+          <div style="font-size:13px;margin-top:5px;display:flex;justify-content:space-between"><span style="color:#64748b">간판 공사비 (본사 확정)</span><b id="signAmt2" style="color:#7c3aed">₩ —</b></div>
+          <div style="font-size:11px;color:#7c3aed;margin-top:4px">※ 파트너사는 이 항목을 확인만 할 수 있으며 수정이 불가합니다</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:12px">리스크 설정</div>
+        <div class="fg"><label class="fl">리스크 등급 <span class="req">*</span></label><select class="fi"><option>상 — 구조/설비 리스크</option><option>중 — 일부 불확실 요소</option><option>하 — 표준 시공 가능</option></select></div>
+        <div class="fg"><label class="fl">리스크 사유</label><textarea class="fi" placeholder="배관 교체 가능성..."></textarea></div>
+        <div class="fg"><label class="fl">추가비용 발생 조건</label><textarea class="fi" placeholder="철거 후 누수 발견 시 별도..."></textarea></div>
+        <div class="fg"><label class="fl">제외 항목</label><textarea class="fi" placeholder="외부 간판, 주방 설비..."></textarea></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-title" style="margin-bottom:12px">현장 입력 템플릿</div>
+        <div class="fg-row">
+          <div class="fg"><label class="fl">층고 (m)</label><input class="fi" placeholder="2.8"></div>
+          <div class="fg"><label class="fl">구조 형식</label><select class="fi"><option>RC조</option><option>철골조</option><option>조적조</option></select></div>
+        </div>
+        <div class="fg-row">
+          <div class="fg"><label class="fl">현장 상태</label><select class="fi"><option>기존 마감 있음</option><option>철거 완료</option><option>신축</option></select></div>
+          <div class="fg"><label class="fl">계약 전력 (kW)</label><input class="fi" placeholder="30"></div>
+        </div>
+        <div class="fg-row">
+          <div class="fg"><label class="fl">냉난방 방식</label><select class="fi"><option>개별 에어컨</option><option>중앙 냉난방</option></select></div>
+          <div class="fg"><label class="fl">소방 조건</label><select class="fi"><option>간이 스프링클러</option><option>일반 스프링클러</option><option>해당없음</option></select></div>
+        </div>
+        <div class="fg"><label class="fl">철거 범위</label><textarea class="fi" placeholder="기존 마감재 전체 철거..." style="min-height:60px"></textarea></div>
+        <div class="fg-row">
+          <div class="fg"><label class="fl">기둥/보 위치</label><input class="fi" placeholder="도면 참조"></div>
+          <div class="fg"><label class="fl">인허가 검토</label><select class="fi"><option>필요</option><option>불필요</option><option>검토중</option></select></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:10px">첨부 파일</div>
+        <div style="display:flex;flex-direction:column;gap:7px">
+          <div class="upload-zone">📷 현장 사진 업로드</div>
+          <div class="upload-zone">📐 실측 도면 업로드</div>
+          <div class="upload-zone">📄 마감 기준서 / 공사 범위서</div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn btn-p mob-full" style="flex:1" onclick="showToast('✅ 프로젝트가 등록되었습니다!')">저장 및 입찰 발행</button>
+          <button class="btn btn-o">임시 저장</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 입찰 현황 -->
+<div class="page" id="pg-bids">
+  <div style="margin-bottom:16px"><div style="font-size:18px;font-weight:800">입찰 현황</div></div>
+  <div class="mob-card-list">
+    <div class="mob-proj-card">
+      <div class="mob-proj-card-header"><div><div class="mob-proj-card-title">성수 카페 리노베이션</div><div class="mob-proj-card-meta">2025.02.10 ~ 2025.03.05</div></div><span class="badge b-blue">진행중</span></div>
+      <div class="mob-proj-card-grid"><div><label>초대/제출</label><span>8 / 5</span></div><div><label>마감</label><span style="color:#d97706;font-weight:600">D-4</span></div></div>
+      <div class="mob-actions"><button class="btn btn-o btn-sm" onclick="openProjectModal('성수 카페 리노베이션','서울 성동구 · 82㎡')">상세</button></div>
+    </div>
+    <div class="mob-proj-card">
+      <div class="mob-proj-card-header"><div><div class="mob-proj-card-title">강남 오피스 인테리어</div><div class="mob-proj-card-meta">2025.01.20 ~ 2025.02.20</div></div><span class="badge b-amber">검수중</span></div>
+      <div class="mob-proj-card-grid"><div><label>초대/제출</label><span>7 / 7</span></div><div><label>진행률</label><span style="color:#16a34a;font-weight:600">100%</span></div></div>
+      <div class="mob-actions"><button class="btn btn-o btn-sm" onclick="openBidModal()">견적검수</button><button class="btn btn-p btn-sm" onclick="navTo('pg-compare-admin')">비교보기</button></div>
+    </div>
+    <div class="mob-proj-card">
+      <div class="mob-proj-card-header"><div><div class="mob-proj-card-title">홍대 베이커리 공사</div><div class="mob-proj-card-meta">검수 완료</div></div><span class="badge b-green">검수완료</span></div>
+      <div class="mob-proj-card-grid"><div><label>초대/제출</label><span>5 / 5</span></div></div>
+      <div class="mob-actions"><button class="btn btn-g btn-sm" onclick="navTo('pg-compare-admin')">고객공개 →</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- 견적 비교 (관리자) -->
+<div class="page" id="pg-compare-admin">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px"><button class="btn btn-o btn-sm" onclick="navTo('pg-bids')">← 뒤로</button><div><div style="font-size:16px;font-weight:800">견적 비교</div><div style="font-size:12px;color:#64748b">강남 오피스 · 검수완료 3개사</div></div></div>
+  <div class="g3" style="margin-bottom:16px">
+    <div class="cmp-card rec"><div class="rec-badge">🏆 본사추천</div><div style="margin-top:8px;font-size:14px;font-weight:800">㈜대한인테리어</div><div style="font-size:11px;color:#64748b;margin-top:2px">A+ · 15년</div><div class="cmp-price">₩87,500,000</div><div class="cmp-row"><span>공사기간</span><b>96일</b></div><div class="cmp-row"><span>리스크</span><b class="risk-l">낮음</b></div><div class="cmp-row"><span>AS</span><b>24개월</b></div><div style="margin-top:8px;display:flex;gap:4px;flex-wrap:wrap"><span class="badge b-blue">빠른착공</span><span class="badge b-green">리스크↓</span></div><button class="btn btn-o btn-sm" style="width:100%;margin-top:8px" onclick="openBidModal()">상세</button></div>
+    <div class="cmp-card"><div style="margin-top:8px;font-size:14px;font-weight:800">㈜스페이스빌더</div><div style="font-size:11px;color:#64748b;margin-top:2px">A · 10년</div><div class="cmp-price" style="color:#1e293b">₩82,000,000</div><div class="cmp-row"><span>공사기간</span><b>110일</b></div><div class="cmp-row"><span>리스크</span><b class="risk-h">높음</b></div><div class="cmp-row"><span>AS</span><b>12개월</b></div><div style="margin-top:8px"><span class="badge b-amber">최저가</span></div><button class="btn btn-o btn-sm" style="width:100%;margin-top:8px" onclick="openBidModal()">상세</button></div>
+    <div class="cmp-card"><div style="margin-top:8px;font-size:14px;font-weight:800">㈜인테크플러스</div><div style="font-size:11px;color:#64748b;margin-top:2px">A · 8년</div><div class="cmp-price" style="color:#1e293b">₩93,200,000</div><div class="cmp-row"><span>공사기간</span><b>85일</b></div><div class="cmp-row"><span>리스크</span><b class="risk-m">중간</b></div><div class="cmp-row"><span>AS</span><b>18개월</b></div><div style="margin-top:8px"><span class="badge b-purple">최단공기</span></div><button class="btn btn-o btn-sm" style="width:100%;margin-top:8px" onclick="openBidModal()">상세</button></div>
+  </div>
+  <div class="card scroll-x">
+    <div class="card-h"><div class="card-title">세부 비교표</div></div>
+    <table class="tbl">
+      <thead><tr><th>항목</th><th style="color:#2563eb">㈜대한인테리어★</th><th>㈜스페이스빌더</th><th>㈜인테크플러스</th></tr></thead>
+      <tbody>
+        <tr><td style="color:#64748b">총 견적</td><td style="font-weight:800;color:#1d4ed8">87,500,000</td><td>82,000,000</td><td>93,200,000</td></tr>
+        <tr><td style="color:#64748b">철거</td><td><span class="badge b-green">포함</span></td><td><span class="badge b-green">포함</span></td><td><span class="badge b-amber">별도</span></td></tr>
+        <tr><td style="color:#64748b">소방</td><td><span class="badge b-green">포함</span></td><td><span class="badge b-red">제외</span></td><td><span class="badge b-green">포함</span></td></tr>
+        <tr><td style="color:#64748b;display:flex;align-items:center;gap:4px">간판 <span class="badge b-purple" style="font-size:9px">확정</span></td><td><span class="badge b-teal">3,500,000 (고정)</span></td><td><span class="badge b-teal">3,500,000 (고정)</span></td><td><span class="badge b-teal">3,500,000 (고정)</span></td></tr>
+        <tr><td style="color:#64748b">추가비용</td><td><span class="risk-l">낮음</span></td><td><span class="risk-h">높음</span></td><td><span class="risk-m">중간</span></td></tr>
+      </tbody>
+    </table>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-g btn-sm" onclick="showToast('✅ 고객에게 공개되었습니다!')">고객 공개</button>
+      <button class="btn btn-o btn-sm">재입찰 요청</button>
+      <button class="btn btn-p btn-sm">낙찰 확정</button>
+    </div>
+  </div>
+</div>
+
+<!-- 파트너사 관리 -->
+<div class="page" id="pg-partners">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px"><div><div style="font-size:18px;font-weight:800">파트너사 관리</div></div><button class="btn btn-p btn-sm">+ 초대</button></div>
+  <div class="metrics">
+    <div class="metric"><div class="m-label">전체</div><div class="m-val">48</div></div>
+    <div class="metric"><div class="m-label">활성</div><div class="m-val">41</div></div>
+    <div class="metric"><div class="m-label">낙찰률</div><div class="m-val">22%</div></div>
+    <div class="metric"><div class="m-label">만족도</div><div class="m-val">4.3</div></div>
+  </div>
+  <div class="mob-card-list">
+    <div class="mob-proj-card"><div class="mob-proj-card-header"><div><div class="mob-proj-card-title">㈜대한인테리어</div><div class="mob-proj-card-meta">서울 전체 · 오피스/상업</div></div><span class="badge b-purple">A+</span></div><div class="mob-proj-card-grid"><div><label>응찰률</label><span>91%</span></div><div><label>낙찰률</label><span>38%</span></div><div><label>만족도</label><span>★4.8</span></div><div><label>상태</label><span class="badge b-green">활성</span></div></div><div class="mob-actions"><button class="btn btn-o btn-sm" onclick="openPartnerModal('㈜대한인테리어')">상세</button></div></div>
+    <div class="mob-proj-card"><div class="mob-proj-card-header"><div><div class="mob-proj-card-title">㈜스페이스빌더</div><div class="mob-proj-card-meta">서울/경기 · 인테리어</div></div><span class="badge b-blue">A</span></div><div class="mob-proj-card-grid"><div><label>응찰률</label><span>85%</span></div><div><label>낙찰률</label><span>29%</span></div><div><label>만족도</label><span>★4.5</span></div><div><label>상태</label><span class="badge b-green">활성</span></div></div><div class="mob-actions"><button class="btn btn-o btn-sm" onclick="openPartnerModal('㈜스페이스빌더')">상세</button></div></div>
+    <div class="mob-proj-card"><div class="mob-proj-card-header"><div><div class="mob-proj-card-title">㈜신진건설</div><div class="mob-proj-card-meta">경기 전체 · 대형오피스</div></div><span class="badge b-gray">B-</span></div><div class="mob-proj-card-grid"><div><label>응찰률</label><span>40%</span></div><div><label>낙찰률</label><span>12%</span></div><div><label>상태</label><span class="badge b-red">제한</span></div></div><div class="mob-actions"><button class="btn btn-r btn-sm" onclick="showToast('제한이 해제되었습니다.')">제한해제</button></div></div>
+  </div>
+</div>
+
+<!-- 시공 진행 -->
+<div class="page" id="pg-construction">
+  <div style="margin-bottom:16px"><div style="font-size:18px;font-weight:800">시공 진행 현황</div></div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-h"><div><div class="card-title">판교 IT기업 사무실</div><div class="card-sub">㈜인테크플러스</div></div><span class="badge b-purple">시공중</span></div>
+      <div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:13px"><span>전체 공정률</span><b style="color:#2563eb">62%</b></div><div class="prog" style="height:10px"><div class="prog-bar" style="width:62%;background:#2563eb"></div></div></div>
+      <div style="display:flex;flex-direction:column;gap:5px">
+        <div style="display:flex;justify-content:space-between;padding:7px;background:#f8fafc;border-radius:6px;font-size:13px"><span>철거 공사</span><span class="badge b-green">완료</span></div>
+        <div style="display:flex;justify-content:space-between;padding:7px;background:#f8fafc;border-radius:6px;font-size:13px"><span>전기/설비</span><span class="badge b-green">완료</span></div>
+        <div style="display:flex;justify-content:space-between;padding:7px;background:#eff6ff;border-radius:6px;border:1px solid #bfdbfe;font-size:13px"><span>목공 및 마감</span><span class="badge b-blue">진행중 70%</span></div>
+        <div style="display:flex;justify-content:space-between;padding:7px;background:#f8fafc;border-radius:6px;font-size:13px"><span>도장/바닥</span><span class="badge b-gray">대기</span></div>
+        <div style="display:flex;justify-content:space-between;padding:7px;background:#f8fafc;border-radius:6px;font-size:13px"><span>간판 설치</span><span class="badge b-teal">본사확정</span></div>
+      </div>
+      <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-o btn-sm">📸 사진</button><button class="btn btn-o btn-sm" onclick="openModal('modalIssue')">이슈 등록</button><button class="btn btn-g btn-sm">준공 완료</button></div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-h"><div class="card-title">이슈 현황</div><button class="btn btn-o btn-sm" onclick="openModal('modalIssue')">+ 등록</button></div>
+        <div class="alert alert-r"><div><b>긴급</b> — 전기 증설 추가비용 230만원 예상. 승인 대기</div></div>
+        <div class="alert alert-a"><div><b>주의</b> — 공정 3일 지연. 준공일 04.18로 조정 요청</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:10px">일정 현황</div>
+        <div style="font-size:13px;display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;justify-content:space-between"><span style="color:#64748b">착공일</span><span>2025.01.20</span></div>
+          <div style="display:flex;justify-content:space-between"><span style="color:#64748b">변경 준공일</span><span style="color:#d97706;font-weight:700">2025.04.18</span></div>
+          <div style="display:flex;justify-content:space-between"><span style="color:#64748b">남은 기간</span><span style="font-weight:700;color:#2563eb">약 47일</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 계약/정산 -->
+<div class="page" id="pg-contracts">
+  <div style="margin-bottom:16px"><div style="font-size:18px;font-weight:800">계약/정산 관리</div></div>
+  <div class="metrics">
+    <div class="metric"><div class="m-label">계약체결</div><div class="m-val">18</div></div>
+    <div class="metric"><div class="m-label">시공중</div><div class="m-val">7</div></div>
+    <div class="metric"><div class="m-label">준공완료</div><div class="m-val">9</div></div>
+    <div class="metric"><div class="m-label">정산완료</div><div class="m-val">8</div></div>
+  </div>
+  <div class="card scroll-x">
+    <table class="tbl"><thead><tr><th>프로젝트</th><th>금액</th><th>착수금</th><th>중도금</th><th>잔금</th><th>상태</th></tr></thead>
+    <tbody>
+      <tr><td>판교 IT사무실</td><td>93,200,000</td><td><span class="badge b-green">완료</span></td><td><span class="badge b-green">완료</span></td><td><span class="badge b-gray">미완료</span></td><td><span class="badge b-purple">시공중</span></td></tr>
+      <tr><td>홍대 베이커리</td><td>41,500,000</td><td><span class="badge b-green">완료</span></td><td><span class="badge b-green">완료</span></td><td><span class="badge b-green">완료</span></td><td><span class="badge b-green">정산완료</span></td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+<!-- 시스템 설정 -->
+<div class="page" id="pg-settings">
+  <div style="margin-bottom:16px"><div style="font-size:18px;font-weight:800">시스템 설정</div></div>
+  <div class="tabs"><div class="tab active" onclick="setTab(this,'st1')">입찰 정책</div><div class="tab" onclick="setTab(this,'st2')">알림톡 API</div><div class="tab" onclick="setTab(this,'st3')">이메일</div><div class="tab" onclick="setTab(this,'st4')">권한 관리</div></div>
+  <div id="st1">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px">입찰 정책 설정</div>
+      <div class="tog-row"><div><div style="font-size:13px;font-weight:500">동일 템플릿 사용 의무화</div></div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="tog-row"><div><div style="font-size:13px;font-weight:500">마감 후 견적 수정 제한</div></div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="tog-row"><div><div style="font-size:13px;font-weight:500">내부 검수 후 고객 공개</div></div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="tog-row"><div><div style="font-size:13px;font-weight:500">반복 미응답 파트너 노출 제한</div></div><div class="tog" onclick="this.classList.toggle('on')"></div></div>
+      <div class="tog-row"><div><div style="font-size:13px;font-weight:500">본사 확정 항목(간판 등) 수정 잠금</div><div style="font-size:11px;color:#7c3aed;margin-top:2px">파트너사 견적서에서 본사 확정 항목 편집 비활성화</div></div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+      <button class="btn btn-p btn-sm" style="margin-top:10px" onclick="showToast('설정이 저장되었습니다.')">저장</button>
+    </div>
+  </div>
+  <div id="st2" style="display:none">
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-h"><div><div class="card-title">카카오 알림톡 API 연동</div><div class="card-sub">비즈니스 채널 기반 자동 발송</div></div><span class="badge b-amber" id="kakaoStatus">미연동</span></div>
+      <div class="alert alert-b" style="font-size:12px">카카오 비즈니스 채널 개설 후 발급받은 API Key를 입력하세요.</div>
+      <div class="fg-row"><div class="fg"><label class="fl">REST API Key <span class="req">*</span></label><input class="fi" id="kakaoApiKey" placeholder="REST API Key" type="password"></div><div class="fg"><label class="fl">발신 프로필 키 <span class="req">*</span></label><input class="fi" id="kakaoSenderKey" placeholder="SenderKey" type="password"></div></div>
+      <div class="fg"><label class="fl">카카오 채널 아이디</label><div class="fi-pre"><span>@</span><input placeholder="채널_아이디"></div></div>
+      <div style="display:flex;gap:8px"><button class="btn btn-o btn-sm" onclick="showToast('📡 API 연동 테스트 중...')">테스트</button><button class="btn btn-p btn-sm" onclick="saveKakao()">저장</button></div>
+      <div class="api-block" style="margin-top:12px">
+        <div style="font-size:10px;color:#475569;margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:.05em">API 호출 예시</div>
+        <div class="api-code">POST https://kapi.kakao.com/v1/api/talk/friends/message/send
+Authorization: KakaoAK {REST_API_KEY}
+
+{
+  "template_object": {
+    "object_type": "feed",
+    "content": {
+      "title": "입찰 공고 도착",
+      "description": "강남 오피스 입찰에 초대되었습니다.",
+      "link": { "web_url": "https://gm-bid.co.kr/bid/123" }
+    }
+  }
+}</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div class="card-title">알림 발송 시나리오</div><button class="btn btn-p btn-sm">+ 추가</button></div>
+      <div class="mob-card-list">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px;background:#f8fafc;border-radius:8px"><div><div style="font-size:13px;font-weight:600">입찰 공고 발행</div><div style="font-size:11px;color:#64748b;margin-top:1px">초대된 파트너사 → bid_announce</div></div><span class="badge b-green">활성</span></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px;background:#f8fafc;border-radius:8px"><div><div style="font-size:13px;font-weight:600">마감 D-3 리마인드</div><div style="font-size:11px;color:#64748b;margin-top:1px">미제출 파트너사 → bid_remind</div></div><span class="badge b-green">활성</span></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px;background:#f8fafc;border-radius:8px"><div><div style="font-size:13px;font-weight:600">고객 비교 공개 완료</div><div style="font-size:11px;color:#64748b;margin-top:1px">고객 → client_compare</div></div><span class="badge b-green">활성</span></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px;background:#f8fafc;border-radius:8px"><div><div style="font-size:13px;font-weight:600">낙찰 결과 통보</div><div style="font-size:11px;color:#64748b;margin-top:1px">전체 파트너사 → bid_result</div></div><span class="badge b-green">활성</span></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px;background:#f8fafc;border-radius:8px"><div><div style="font-size:13px;font-weight:600">공정 이슈 알림</div><div style="font-size:11px;color:#64748b;margin-top:1px">본사 담당자 → issue_alert</div></div><span class="badge b-gray">비활성</span></div>
+      </div>
+    </div>
+  </div>
+  <div id="st3" style="display:none">
+    <div class="card">
+      <div class="card-h"><div><div class="card-title">이메일 발송 설정 (SMTP)</div></div><span class="badge b-green">연동됨</span></div>
+      <div class="fg-row"><div class="fg"><label class="fl">발송 방식</label><select class="fi"><option>SendGrid API</option><option>SMTP 직접설정</option><option>AWS SES</option></select></div><div class="fg"><label class="fl">발신 이메일</label><input class="fi" value="noreply@gmonster.co.kr"></div></div>
+      <div class="fg"><label class="fl">API Key</label><div style="display:flex;gap:8px"><input class="api-key-input" style="flex:1;border-radius:8px;border:1px solid #d1d5db;padding:8px 12px;font-size:13px;color:#1e293b;background:#fff" value="SG.••••••••••••••••••••••" type="password" id="sgKey"><button class="btn btn-o btn-sm" onclick="document.getElementById('sgKey').type=document.getElementById('sgKey').type==='password'?'text':'password'">보기</button></div></div>
+      <button class="btn btn-o btn-sm" style="margin-top:6px" onclick="showToast('연결 테스트 완료: 정상')">연결 테스트</button>
+    </div>
+  </div>
+  <div id="st4" style="display:none">
+    <div class="card">
+      <div class="card-h"><div><div class="card-title">사용자 권한 관리</div></div><button class="btn btn-p btn-sm">+ 추가</button></div>
+      <table class="tbl scroll-x"><thead><tr><th>이름</th><th>이메일</th><th>역할</th><th>상태</th></tr></thead>
+      <tbody>
+        <tr><td><b>김관리</b></td><td class="mob-hide">admin@gmonster.co.kr</td><td><span class="badge b-purple">관리자</span></td><td><span class="badge b-green">활성</span></td></tr>
+        <tr><td><b>이매니저</b></td><td class="mob-hide">manager@gmonster.co.kr</td><td><span class="badge b-blue">매니저</span></td><td><span class="badge b-green">활성</span></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ PARTNER PAGES ══════ -->
+<div class="page" id="pg-partner-bids">
+  <div style="margin-bottom:16px"><div style="font-size:18px;font-weight:800">입찰 공고</div><div style="font-size:12px;color:#64748b;margin-top:2px">참여 가능한 공고입니다.</div></div>
+  <div class="mob-card-list">
+    <div class="mob-proj-card" style="border-left:4px solid #2563eb">
+      <div class="mob-proj-card-header"><div><div class="mob-proj-card-title">강남 오피스 인테리어</div><div class="mob-proj-card-meta">서울 강남구 · 210㎡ · 오피스</div></div><span class="badge b-amber">D-4</span></div>
+      <div class="mob-proj-card-grid"><div><label>공사범위</label><span>전체 인테리어</span></div><div><label>경쟁업체</label><span>6개사</span></div><div><label>리스크</label><span class="risk-m">중</span></div><div><label>간판비용</label><span style="color:#7c3aed;font-weight:600">500만 (확정)</span></div></div>
+      <div class="mob-actions"><button class="btn btn-p btn-sm mob-full" onclick="navTo('pg-partner-bid-form')">견적 작성하기 →</button></div>
+    </div>
+    <div class="mob-proj-card" style="border-left:4px solid #16a34a">
+      <div class="mob-proj-card-header"><div><div class="mob-proj-card-title">성수 카페 리노베이션</div><div class="mob-proj-card-meta">서울 성동구 · 82㎡ · F&B</div></div><span class="badge b-blue">D-11</span></div>
+      <div class="mob-proj-card-grid"><div><label>리스크</label><span class="risk-h">상</span></div><div><label>간판비용</label><span style="color:#7c3aed;font-weight:600">350만 (확정)</span></div></div>
+      <div class="mob-actions"><button class="btn btn-o btn-sm">공고 보기</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- 파트너 견적 작성 (5단계, 간판 잠금) -->
+<div class="page" id="pg-partner-bid-form">
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px"><button class="btn btn-o btn-sm" onclick="navTo('pg-partner-bids')">← 뒤로</button><div><div style="font-size:16px;font-weight:800">견적 작성</div><div style="font-size:12px;color:#64748b">강남 오피스 · D-4 마감</div></div></div>
+  <!-- 현장 요약 -->
+  <div class="card" style="margin-bottom:12px;background:#f8fafc">
+    <div class="proj-info-grid">
+      <div class="proj-info-item"><label>위치</label><span>서울 강남구 역삼동</span></div>
+      <div class="proj-info-item"><label>층고/구조</label><span>2.8m · RC조</span></div>
+      <div class="proj-info-item"><label>계약전력</label><span>60kW</span></div>
+      <div class="proj-info-item"><label>리스크</label><span class="risk-m">중</span></div>
+    </div>
+    <!-- 면적단가 표시 (읽기전용) -->
+    <div style="margin-top:10px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px;font-size:12px">
+      <div style="color:#1d4ed8;font-weight:700;margin-bottom:4px">📐 본사 기준 단가 (참고용)</div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap"><span>기준 면적: <b>210㎡</b></span><span>단가: <b>420,000원/㎡</b></span><span>기준 총액: <b>₩88,200,000</b></span></div>
+    </div>
+  </div>
+  <div class="stepnav" id="partnerStepNav">
+    <div class="step-btn s-done" onclick="pStep(1)"><span class="step-num">1</span><span class="step-lbl">기본정보</span></div>
+    <div class="step-btn s-active" onclick="pStep(2)"><span class="step-num">2</span><span class="step-lbl">세부내역</span></div>
+    <div class="step-btn" onclick="pStep(3)"><span class="step-num">3</span><span class="step-lbl">조건입력</span></div>
+    <div class="step-btn" onclick="pStep(4)"><span class="step-num">4</span><span class="step-lbl">차별화</span></div>
+    <div class="step-btn" onclick="pStep(5)"><span class="step-num">5</span><span class="step-lbl">최종확인</span></div>
+  </div>
+  <div id="pStep1" style="display:none">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px">기본 견적 정보</div>
+      <div class="fg-row"><div class="fg"><label class="fl">총 견적 금액 (VAT포함) <span class="req">*</span></label><div class="fi-pre"><span>₩</span><input type="number" placeholder="87500000"></div></div><div class="fg"><label class="fl">VAT 포함 여부</label><select class="fi"><option>VAT 포함</option><option>VAT 별도</option></select></div></div>
+      <div class="fg-row"><div class="fg"><label class="fl">공사 기간 (일) <span class="req">*</span></label><input class="fi" type="number" placeholder="96"></div><div class="fg"><label class="fl">착공 가능일 <span class="req">*</span></label><input class="fi" type="date" value="2025-03-10"></div></div>
+      <div class="fg-row"><div class="fg"><label class="fl">견적 유효기간</label><select class="fi"><option>30일</option><option>45일</option><option>60일</option></select></div><div class="fg"><label class="fl">책임자 정보 <span class="req">*</span></label><input class="fi" placeholder="팀장명 / 연락처"></div></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn btn-p" onclick="pStep(2)">다음 →</button></div>
+  </div>
+  <div id="pStep2">
+    <div class="card">
+      <div class="card-h"><div class="card-title">공종별 세부 견적 내역</div><span class="badge b-blue">표준 템플릿</span></div>
+      <!-- 잠금 안내 -->
+      <div class="alert alert-b" style="font-size:12px;margin-bottom:10px">
+        <span style="font-size:16px;flex-shrink:0">🔒</span>
+        <div><b>간판 항목</b>은 본사가 확정한 금액으로 고정되어 있습니다. 다른 항목은 자유롭게 입력하세요.</div>
+      </div>
+      <div style="display:grid;grid-template-columns:120px 1fr 100px 76px;gap:6px;padding:7px 10px;background:#f8fafc;border-radius:8px;margin-bottom:7px;font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase">
+        <div>공종</div><div>비고</div><div>금액(원)</div><div>포함여부</div>
+      </div>
+      <div id="pCostRows"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#eff6ff;border-radius:8px;border:1px solid #bfdbfe;margin-top:6px">
+        <span style="font-size:13px;font-weight:700;color:#1d4ed8">합계</span>
+        <span style="font-size:16px;font-weight:900;color:#1d4ed8" id="pSubtotal">₩ 3,500,000</span>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:10px"><button class="btn btn-o" onclick="pStep(1)">← 이전</button><button class="btn btn-p" onclick="pStep(3)">다음 →</button></div>
+  </div>
+  <div id="pStep3" style="display:none">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px">포함/제외 항목 및 리스크 의견</div>
+      <div class="fg-row"><div class="fg"><label class="fl">포함 항목 <span class="req">*</span></label><textarea class="fi" placeholder="철거, 목공, 전기, 설비, 도장, 바닥재, 소방..."></textarea></div><div class="fg"><label class="fl">제외 항목 (필수) <span class="req">*</span></label><textarea class="fi" placeholder="외부 간판, 주방 설비..."></textarea><div class="fi-hint" style="color:#ef4444">⚠ 반드시 작성</div></div></div>
+      <div class="fg-row"><div class="fg"><label class="fl">별도 공사 항목</label><textarea class="fi" placeholder="옥상 방수, 외벽 도색..."></textarea></div><div class="fg"><label class="fl">추가 비용 발생 조건 <span class="req">*</span></label><textarea class="fi" placeholder="철거 후 누수 발견 시 별도..."></textarea><div class="fi-hint" style="color:#ef4444">⚠ 검수 기준 필수 항목</div></div></div>
+      <div style="margin-top:10px"><label class="fl" style="margin-bottom:8px;display:block">리스크 판단 <span class="req">*</span></label>
+        <div style="display:flex;gap:8px">
+          <div id="ro-h" style="flex:1;border:2px solid #dc2626;background:#fef2f2;border-radius:10px;padding:10px;cursor:pointer;text-align:center" onclick="selR('h')"><div style="font-size:16px">🔴</div><div style="font-size:11px;font-weight:700;color:#dc2626;margin-top:3px">상</div></div>
+          <div id="ro-m" style="flex:1;border:2px solid var(--border);border-radius:10px;padding:10px;cursor:pointer;text-align:center" onclick="selR('m')"><div style="font-size:16px">🟡</div><div style="font-size:11px;font-weight:700;color:#d97706;margin-top:3px">중</div></div>
+          <div id="ro-l" style="flex:1;border:2px solid var(--border);border-radius:10px;padding:10px;cursor:pointer;text-align:center" onclick="selR('l')"><div style="font-size:16px">🟢</div><div style="font-size:11px;font-weight:700;color:#16a34a;margin-top:3px">하</div></div>
+        </div>
+      </div>
+      <div class="fg" style="margin-top:10px"><label class="fl">리스크 상세 의견 <span class="req">*</span></label><textarea class="fi" placeholder="60kW 계약 전력 부족 가능성..."></textarea></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:10px"><button class="btn btn-o" onclick="pStep(2)">← 이전</button><button class="btn btn-p" onclick="pStep(4)">다음 →</button></div>
+  </div>
+  <div id="pStep4" style="display:none">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px">차별화 포인트</div>
+      <div class="fg-row"><div class="fg"><label class="fl">왜 이 견적이 합리적인가요? <span class="req">*</span></label><textarea class="fi" placeholder="자재 직구매로 원가 절감..."></textarea></div><div class="fg"><label class="fl">일정 강점</label><textarea class="fi" placeholder="3월 10일 즉시 착공 가능..."></textarea></div></div>
+      <div class="fg-row"><div class="fg"><label class="fl">품질 보증 기준</label><textarea class="fi" placeholder="24개월 AS, 48시간 출동..."></textarea></div><div class="fg"><label class="fl">AS 보증기간 <span class="req">*</span></label><select class="fi"><option>24개월</option><option>18개월</option><option>12개월</option><option>6개월</option></select></div></div>
+      <div class="fg-row" style="margin-top:4px"><div class="fg"><label class="fl">유사 시공 사례</label><div class="upload-zone" style="padding:10px">📁 PDF/이미지</div><div style="margin-top:5px;display:flex;gap:4px;flex-wrap:wrap"><span class="badge b-green">오피스_2024 ✓</span></div></div><div class="fg"><label class="fl">포트폴리오</label><div class="upload-zone" style="padding:10px">🖼 이미지</div></div></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:10px"><button class="btn btn-o" onclick="pStep(3)">← 이전</button><button class="btn btn-p" onclick="pStep(5)">최종 확인 →</button></div>
+  </div>
+  <div id="pStep5" style="display:none">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px">최종 제출 확인</div>
+      <div style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:12px;font-size:13px;display:flex;flex-direction:column;gap:7px">
+        <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9"><span style="color:#64748b">총 견적</span><b style="color:#2563eb;font-size:15px">₩ 87,500,000</b></div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9"><span style="color:#64748b">공사기간</span><b>96일</b></div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9"><span style="color:#64748b">착공가능일</span><b>2025.03.10</b></div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f5f3ff"><span style="color:#64748b">간판 (본사확정)</span><b style="color:#7c3aed">₩ 3,500,000 🔒</b></div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0"><span style="color:#64748b">제출 서류</span><b style="color:#16a34a">✓ 완료</b></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:5px">
+        <div class="tog-row"><div style="font-size:13px">견적 내용이 정확하고 허위 기재가 없음을 확인합니다.</div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="tog-row"><div style="font-size:13px">추가 비용 조건 외 분쟁 제기 없겠습니다.</div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="tog-row"><div style="font-size:13px">마감 후 수정 불가함을 인지합니다.</div><div class="tog" onclick="this.classList.toggle('on')"></div></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:space-between;margin-top:10px"><button class="btn btn-o" onclick="pStep(4)">← 이전</button><div style="display:flex;gap:6px"><button class="btn btn-o btn-sm">임시 저장</button><button class="btn btn-g" onclick="showToast('✅ 견적이 제출되었습니다!')">최종 제출 ✓</button></div></div>
+  </div>
+</div>
+
+<div class="page" id="pg-partner-submitted">
+  <div style="margin-bottom:16px"><div style="font-size:18px;font-weight:800">제출 내역</div></div>
+  <div class="card alert-g" style="border:1px solid #bbf7d0;margin-bottom:12px">
+    <div style="display:flex;align-items:center;gap:12px"><div style="width:40px;height:40px;background:#f0fdf4;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">✅</div><div style="flex:1"><div style="font-size:14px;font-weight:700">강남 오피스 인테리어</div><div style="font-size:12px;color:#64748b;margin-top:2px">제출완료 · 2025.03.01</div></div><div style="text-align:right"><div style="font-size:16px;font-weight:800;color:#2563eb">₩87.5M</div><span class="badge b-amber">검수중</span></div></div>
+  </div>
+  <div class="card"><div class="card-title" style="margin-bottom:10px">이전 입찰 이력</div><table class="tbl"><thead><tr><th>프로젝트</th><th>금액</th><th>결과</th></tr></thead><tbody><tr><td>판교 IT사무실</td><td>93,200,000</td><td><span class="badge b-green">낙찰</span></td></tr><tr><td>신촌 카페</td><td>38,400,000</td><td><span class="badge b-gray">미선정</span></td></tr></tbody></table></div>
+</div>
+
+<!-- ══════ CLIENT PAGES ══════ -->
+<div class="page" id="pg-client-home">
+  <div style="margin-bottom:16px"><div style="font-size:18px;font-weight:800">내 프로젝트 현황</div><div style="font-size:12px;color:#64748b;margin-top:2px">테크스타트㈜</div></div>
+  <div class="alert alert-g">견적 비교 결과가 준비되었습니다! 3개 업체를 확인하고 선택해주세요.</div>
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px"><div><div style="font-size:15px;font-weight:800">강남 오피스 인테리어</div><div style="font-size:12px;color:#64748b;margin-top:2px">서울 강남구 · 210㎡</div></div><span class="badge b-blue">업체 선택 대기</span></div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px">
+      <div style="text-align:center;padding:10px;background:#f8fafc;border-radius:8px"><div style="font-size:20px;font-weight:800;color:#2563eb">3</div><div style="font-size:10px;color:#64748b;margin-top:1px">참여 업체</div></div>
+      <div style="text-align:center;padding:10px;background:#f8fafc;border-radius:8px"><div style="font-size:16px;font-weight:800">82M~</div><div style="font-size:10px;color:#64748b;margin-top:1px">최저 견적</div></div>
+      <div style="text-align:center;padding:10px;background:#f8fafc;border-radius:8px"><div style="font-size:16px;font-weight:800">85일~</div><div style="font-size:10px;color:#64748b;margin-top:1px">최단 공기</div></div>
+      <div style="text-align:center;padding:10px;background:#f0fdf4;border-radius:8px"><div style="font-size:13px;font-weight:800;color:#16a34a">검수완료</div><div style="font-size:10px;color:#64748b;margin-top:1px">공간몬스터</div></div>
+    </div>
+    <button class="btn btn-p mob-full" style="width:100%" onclick="navTo('pg-client-compare')">견적 비교 보러가기 →</button>
+  </div>
+</div>
+
+<div class="page" id="pg-client-compare">
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px"><button class="btn btn-o btn-sm" onclick="navTo('pg-client-home')">← 뒤로</button><div><div style="font-size:16px;font-weight:800">견적 비교</div><div style="font-size:12px;color:#64748b">강남 오피스 · 검수완료 3개사</div></div></div>
+  <div class="alert alert-b" style="margin-bottom:14px"><span style="font-size:15px;flex-shrink:0">🔍</span><div style="font-size:12px">공간몬스터 <b>검수 완료</b> 결과입니다. 간판 비용은 전 업체 동일 조건으로 고정되어 있습니다.</div></div>
+  <div class="g3" style="margin-bottom:14px">
+    <div class="cmp-card rec"><div class="rec-badge">🏆 추천</div><div style="margin-top:10px;font-size:14px;font-weight:800">㈜대한인테리어</div><div style="font-size:11px;color:#64748b;margin-top:1px">A+ · 15년</div><div class="cmp-price">₩87,500,000</div><div class="cmp-row"><span>공사기간</span><b>96일</b></div><div class="cmp-row"><span>리스크</span><b class="risk-l">낮음</b></div><div class="cmp-row"><span>간판</span><b style="color:#7c3aed">3,500,000 🔒</b></div><div class="cmp-row"><span>AS</span><b>24개월</b></div><div style="background:#fef2f2;border-radius:7px;padding:8px;font-size:11px;color:#991b1b;margin:8px 0"><b>제외:</b> 외부간판, 주방설비</div><button class="btn btn-p btn-sm" style="width:100%" onclick="openModal('modalSelectConfirm')">선택하기</button></div>
+    <div class="cmp-card"><div style="margin-top:10px;font-size:14px;font-weight:800">㈜스페이스빌더</div><div style="font-size:11px;color:#64748b;margin-top:1px">A · 10년</div><div class="cmp-price" style="color:#1e293b">₩82,000,000</div><div class="cmp-row"><span>공사기간</span><b>110일</b></div><div class="cmp-row"><span>리스크</span><b class="risk-h">높음</b></div><div class="cmp-row"><span>간판</span><b style="color:#7c3aed">3,500,000 🔒</b></div><div class="cmp-row"><span>AS</span><b>12개월</b></div><div style="margin:8px 0"><span class="badge b-amber">최저가</span></div><button class="btn btn-o btn-sm" style="width:100%" onclick="openModal('modalSelectConfirm')">선택하기</button></div>
+    <div class="cmp-card"><div style="margin-top:10px;font-size:14px;font-weight:800">㈜인테크플러스</div><div style="font-size:11px;color:#64748b;margin-top:1px">A · 8년</div><div class="cmp-price" style="color:#1e293b">₩93,200,000</div><div class="cmp-row"><span>공사기간</span><b>85일</b></div><div class="cmp-row"><span>리스크</span><b class="risk-m">중간</b></div><div class="cmp-row"><span>간판</span><b style="color:#7c3aed">3,500,000 🔒</b></div><div class="cmp-row"><span>AS</span><b>18개월</b></div><div style="margin:8px 0"><span class="badge b-purple">최단공기</span></div><button class="btn btn-o btn-sm" style="width:100%" onclick="openModal('modalSelectConfirm')">선택하기</button></div>
+  </div>
+  <div class="card scroll-x"><div class="card-h"><div class="card-title">세부 비교표</div></div>
+    <table class="tbl"><thead><tr><th>항목</th><th style="color:#2563eb">㈜대한★</th><th>㈜스페이스</th><th>㈜인테크</th></tr></thead>
+    <tbody>
+      <tr><td style="color:#64748b">총 견적</td><td style="font-weight:800;color:#1d4ed8;font-size:12px">87,500,000</td><td>82,000,000</td><td>93,200,000</td></tr>
+      <tr><td style="color:#64748b">공사기간</td><td>96일</td><td>110일</td><td>85일</td></tr>
+      <tr><td style="color:#64748b">소방공사</td><td><span class="badge b-green">포함</span></td><td><span class="badge b-red">제외</span></td><td><span class="badge b-green">포함</span></td></tr>
+      <tr><td style="color:#64748b">간판 🔒</td><td><span class="badge b-teal">동일 3,500,000</span></td><td><span class="badge b-teal">동일 3,500,000</span></td><td><span class="badge b-teal">동일 3,500,000</span></td></tr>
+      <tr><td style="color:#64748b">추가비용</td><td><span class="risk-l">낮음</span></td><td><span class="risk-h">높음</span></td><td><span class="risk-m">중간</span></td></tr>
+    </tbody></table>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-o btn-sm">📄 PDF</button><button class="btn btn-o btn-sm">💬 질문</button><button class="btn btn-o btn-sm">🔄 재입찰</button></div>
+  </div>
+</div>
+
+<!-- ══════ MANAGER PAGE ══════ -->
+<div class="page" id="pg-manager-home">
+  <div style="margin-bottom:16px"><div style="font-size:18px;font-weight:800">운영 매니저 대시보드</div></div>
+  <div class="metrics">
+    <div class="metric"><div class="m-label">검수 대기</div><div class="m-val">4</div><div class="m-delta dn">처리 필요</div></div>
+    <div class="metric"><div class="m-label">현장 점검</div><div class="m-val">2</div></div>
+    <div class="metric"><div class="m-label">미완료 자료</div><div class="m-val">3</div><div class="m-delta dn">보완 요청</div></div>
+    <div class="metric"><div class="m-label">분쟁 관리</div><div class="m-val">1</div><div class="m-delta dn">처리중</div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="card-h"><div class="card-title">검수 대기 목록</div></div>
+      <div style="display:flex;flex-direction:column;gap:7px">
+        <div style="padding:10px;border-radius:8px;background:#fffbeb;border:1px solid #fde68a;display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div style="font-size:13px;font-weight:600">강남 오피스 — ㈜대한인테리어</div><div style="font-size:11px;color:#64748b">제출일 2025.03.01</div></div><button class="btn btn-p btn-sm" onclick="openBidModal()">검수</button></div>
+        <div style="padding:10px;border-radius:8px;background:#f8fafc;border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div style="font-size:13px;font-weight:600">성수 카페 — ㈜명성시공</div><div style="font-size:11px;color:#64748b">제출일 2025.03.02</div></div><button class="btn btn-o btn-sm" onclick="openBidModal()">검수</button></div>
+      </div>
+    </div>
+    <div class="card"><div class="card-h"><div class="card-title">분쟁/이슈</div></div>
+      <div class="alert alert-r"><div><b>판교 IT — 전기 증설 추가비용</b><div style="font-size:12px;margin-top:2px">230만원 변경 견적. 고객 승인 대기.</div></div></div>
+      <button class="btn btn-o btn-sm">변경 견적 검토</button>
+    </div>
+  </div>
+</div>
+
+  </div><!-- /body -->
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- Bottom Nav (mobile) -->
+<div class="bottom-nav" id="bottomNav"></div>
+
+<script>
+const ADMIN_PW = 'elahs1012!';
+let curRole = null;
+
+const roleCfg = {
+  admin:{label:'본사 관리자',avatarBg:'#2563eb',avatarTxt:'김',
+    nav:[
+      {sec:'메인',items:[
+        {ic:'◼',label:'대시보드',pg:'pg-dashboard'},
+        {ic:'📁',label:'프로젝트 관리',pg:'pg-projects',badge:'8'},
+        {ic:'📋',label:'입찰 현황',pg:'pg-bids',badge:'12'},
+        {ic:'⚖',label:'견적 비교',pg:'pg-compare-admin'},
+      ]},
+      {sec:'관리',items:[
+        {ic:'🏢',label:'파트너사 관리',pg:'pg-partners'},
+        {ic:'🔨',label:'시공 진행',pg:'pg-construction'},
+        {ic:'📄',label:'계약/정산',pg:'pg-contracts'},
+      ]},
+      {sec:'설정',items:[
+        {ic:'⚙',label:'시스템 설정',pg:'pg-settings',lock:true},
+      ]}
+    ],
+    home:'pg-dashboard',
+    bnav:[{ic:'◼',label:'홈',pg:'pg-dashboard'},{ic:'📁',label:'프로젝트',pg:'pg-projects'},{ic:'📋',label:'입찰',pg:'pg-bids'},{ic:'⚙',label:'설정',pg:'pg-settings',lock:true}]
+  },
+  partner:{label:'파트너사',avatarBg:'#16a34a',avatarTxt:'박',
+    nav:[
+      {sec:'입찰',items:[
+        {ic:'📋',label:'입찰 공고',pg:'pg-partner-bids',badge:'3'},
+        {ic:'✏',label:'견적 작성',pg:'pg-partner-bid-form'},
+        {ic:'📤',label:'제출 내역',pg:'pg-partner-submitted'},
+      ]},
+      {sec:'관리',items:[
+        {ic:'🏗',label:'낙찰 프로젝트',pg:'pg-partner-submitted'},
+        {ic:'📊',label:'공사 진행',pg:'pg-construction'},
+      ]}
+    ],
+    home:'pg-partner-bids',
+    bnav:[{ic:'📋',label:'공고',pg:'pg-partner-bids'},{ic:'✏',label:'견적작성',pg:'pg-partner-bid-form'},{ic:'📤',label:'제출내역',pg:'pg-partner-submitted'},{ic:'🏗',label:'낙찰',pg:'pg-partner-submitted'}]
+  },
+  client:{label:'고객',avatarBg:'#7c3aed',avatarTxt:'이',
+    nav:[
+      {sec:'프로젝트',items:[
+        {ic:'🏠',label:'내 프로젝트',pg:'pg-client-home'},
+        {ic:'⚖',label:'견적 비교',pg:'pg-client-compare'},
+        {ic:'🔨',label:'시공 확인',pg:'pg-construction'},
+      ]}
+    ],
+    home:'pg-client-home',
+    bnav:[{ic:'🏠',label:'홈',pg:'pg-client-home'},{ic:'⚖',label:'견적비교',pg:'pg-client-compare'},{ic:'🔨',label:'시공확인',pg:'pg-construction'}]
+  },
+  manager:{label:'운영 매니저',avatarBg:'#d97706',avatarTxt:'최',
+    nav:[
+      {sec:'운영',items:[
+        {ic:'◼',label:'대시보드',pg:'pg-manager-home'},
+        {ic:'🔍',label:'검수 현황',pg:'pg-bids'},
+        {ic:'⚠',label:'이슈/분쟁',pg:'pg-construction'},
+      ]}
+    ],
+    home:'pg-manager-home',
+    bnav:[{ic:'◼',label:'홈',pg:'pg-manager-home'},{ic:'🔍',label:'검수',pg:'pg-bids'},{ic:'⚠',label:'이슈',pg:'pg-construction'}]
+  }
+};
+
+function loginRole(role){
+  document.getElementById('roleScreen').classList.remove('open');
+  document.getElementById('roleSwitch').value=role;
+  applyRole(role,true);
+}
+function switchRole(role){
+  if(role==='admin'&&curRole!=='admin'){
+    document.getElementById('pwInput').value='';
+    document.getElementById('pwErr').textContent='';
+    document.getElementById('lockScreen').classList.add('open');
+    setTimeout(()=>document.getElementById('pwInput').focus(),100);
+  } else {
+    applyRole(role,true);
+  }
+}
+function checkPw(){
+  if(document.getElementById('pwInput').value===ADMIN_PW){
+    document.getElementById('lockScreen').classList.remove('open');
+    applyRole('admin',true);
+  } else {
+    document.getElementById('pwErr').textContent='비밀번호가 올바르지 않습니다.';
+    document.getElementById('pwInput').value='';
+  }
+}
+function cancelLock(){
+  document.getElementById('lockScreen').classList.remove('open');
+  document.getElementById('roleSwitch').value=curRole||'partner';
+}
+function applyRole(role,goHome){
+  curRole=role;
+  const cfg=roleCfg[role];
+  document.getElementById('sbRoleLabel').textContent=cfg.label;
+  document.getElementById('topRolePill').textContent=cfg.label;
+  const av=document.getElementById('topAvatar');
+  av.textContent=cfg.avatarTxt; av.style.background=cfg.avatarBg;
+  buildNav(role); buildBottomNav(role);
+  if(goHome) navTo(cfg.home);
+}
+function buildNav(role){
+  const cfg=roleCfg[role];
+  let h='';
+  cfg.nav.forEach(s=>{
+    h+=`<div class="sb-sec">${s.sec}</div>`;
+    s.items.forEach(i=>{
+      const b=i.badge?`<span class="nav-badge">${i.badge}</span>`:'';
+      h+=`<div class="nav-item" onclick="navItem('${i.pg}',this${i.lock?',true':''})"><span class="ic">${i.ic}</span>${i.label}${b}</div>`;
+    });
+  });
+  document.getElementById('navMenu').innerHTML=h;
+}
+function buildBottomNav(role){
+  const cfg=roleCfg[role];
+  const bn=document.getElementById('bottomNav');
+  if(!cfg.bnav){bn.innerHTML='';return;}
+  bn.innerHTML=cfg.bnav.map(i=>`<div class="bnav-item" onclick="navItem('${i.pg}',this${i.lock?',true':''})" id="bn-${i.pg}"><div class="bnav-icon">${i.ic}</div><div>${i.label}</div></div>`).join('');
+}
+function navItem(pg,el,isLock){
+  if(isLock&&curRole!=='admin'){
+    document.getElementById('pwInput').value='';
+    document.getElementById('pwErr').textContent='';
+    document.getElementById('lockScreen').classList.add('open');
+    return;
+  }
+  document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+  if(el.classList.contains('nav-item')||el.classList.contains('bnav-item')) el.classList.add('active');
+  showPage(pg);
+  closeSidebar();
+}
+function navTo(pg){
+  showPage(pg);
+  document.querySelectorAll('.nav-item,.bnav-item').forEach(i=>{
+    const oc=i.getAttribute('onclick')||'';
+    if(oc.includes(`'${pg}'`)){i.classList.add('active');}
+    else i.classList.remove('active');
+  });
+}
+function showPage(pg){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const el=document.getElementById(pg);
+  if(el)el.classList.add('active');
+  const titles={
+    'pg-dashboard':'대시보드','pg-projects':'프로젝트 관리','pg-newproject':'새 프로젝트 등록',
+    'pg-bids':'입찰 현황','pg-compare-admin':'견적 비교','pg-partners':'파트너사 관리',
+    'pg-construction':'시공 진행','pg-contracts':'계약/정산','pg-settings':'시스템 설정',
+    'pg-partner-bids':'입찰 공고','pg-partner-bid-form':'견적 작성','pg-partner-submitted':'제출 내역',
+    'pg-client-home':'내 프로젝트','pg-client-compare':'견적 비교','pg-manager-home':'운영 매니저'
+  };
+  document.getElementById('topTitle').textContent=titles[pg]||pg;
+}
+
+/* Sidebar mobile */
+function openSidebar(){
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('sbOverlay').classList.add('open');
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sbOverlay').classList.remove('open');
+}
+
+/* Settings tabs */
+function setTab(el,id){
+  el.closest('.tabs').querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  ['st1','st2','st3','st4'].forEach(s=>{const e=document.getElementById(s);if(e)e.style.display=s===id?'block':'none';});
+}
+
+/* Partner bid steps */
+const COSTS=[
+  {n:'철거',hint:'기존 마감재 철거',locked:false},
+  {n:'목공',hint:'목재 프레임/천장',locked:false},
+  {n:'전기',hint:'배선/분전반',locked:false},
+  {n:'설비',hint:'급배수/위생',locked:false},
+  {n:'냉난방',hint:'에어컨/환기',locked:false},
+  {n:'소방',hint:'스프링클러/감지기',locked:false},
+  {n:'도장',hint:'벽/천장 도장',locked:false},
+  {n:'바닥',hint:'바닥재 시공',locked:false},
+  {n:'가구',hint:'붙박이 가구',locked:false},
+  {n:'간판',hint:'본사 확정 금액 (수정 불가)',locked:true,amount:3500000},
+  {n:'청소/폐기물',hint:'현장 청소',locked:false},
+  {n:'기타',hint:'기타 공종',locked:false},
+];
+function buildCostRows(){
+  const c=document.getElementById('pCostRows');
+  if(!c)return;
+  c.innerHTML=COSTS.map(r=>{
+    if(r.locked){
+      return `<div class="cost-row locked-row">
+        <div><div class="cost-label" style="color:#7c3aed">${r.n} 🔒</div><div class="cost-hint">${r.hint}</div></div>
+        <input class="fi fi-locked" style="font-size:12px;padding:6px 9px" value="본사 확정" readonly>
+        <div class="fi-pre" style="border-color:#ddd6fe;background:#f5f3ff"><span style="padding:6px 8px;font-size:12px;background:#f5f3ff;border-right-color:#ddd6fe;color:#7c3aed">₩</span><input type="number" style="padding:6px 9px;font-size:12px;color:#7c3aed;font-weight:700;background:transparent" value="${r.amount}" readonly oninput="calcPSub()"></div>
+        <select class="fi fi-locked" style="font-size:11px;padding:6px 8px;pointer-events:none;color:#7c3aed;border-color:#ddd6fe;background:#f5f3ff"><option>확정</option></select>
+      </div>`;
+    }
+    return `<div class="cost-row">
+      <div><div class="cost-label">${r.n}</div><div class="cost-hint">${r.hint}</div></div>
+      <input class="fi" style="font-size:12px;padding:6px 9px" placeholder="비고">
+      <div class="fi-pre"><span style="padding:6px 8px;font-size:12px">₩</span><input type="number" style="padding:6px 9px;font-size:12px" placeholder="0" oninput="calcPSub()"></div>
+      <select class="fi" style="font-size:11px;padding:6px 8px"><option>포함</option><option>제외</option><option>별도</option></select>
+    </div>`;
+  }).join('');
+  calcPSub();
+}
+function calcPSub(){
+  const rows=document.querySelectorAll('#pCostRows .cost-row');
+  let s=0;
+  rows.forEach(row=>{
+    const inp=row.querySelectorAll('input[type=number]');
+    if(inp.length) s+=(parseFloat(inp[inp.length-1].value)||0);
+  });
+  const el=document.getElementById('pSubtotal');
+  if(el) el.textContent='₩ '+s.toLocaleString();
+}
+function pStep(n){
+  for(let i=1;i<=5;i++){const e=document.getElementById('pStep'+i);if(e)e.style.display=i===n?'block':'none';}
+  document.querySelectorAll('#partnerStepNav .step-btn').forEach((b,i)=>{
+    b.className='step-btn';
+    if(i+1===n)b.classList.add('s-active');
+    else if(i+1<n)b.classList.add('s-done');
+  });
+}
+function selR(t){
+  const colors={h:'#dc2626',m:'#d97706',l:'#16a34a'};
+  const bgs={h:'#fef2f2',m:'#fffbeb',l:'#f0fdf4'};
+  ['h','m','l'].forEach(k=>{
+    const el=document.getElementById('ro-'+k);
+    if(!el)return;
+    if(k===t){el.style.borderColor=colors[k];el.style.background=bgs[k];}
+    else{el.style.borderColor='var(--border)';el.style.background='#fff';}
+  });
+}
+
+/* Unit price calc (new project form) */
+function calcUnitPrices(){
+  const a=parseFloat(document.getElementById('areaInput').value)||0;
+  const u=parseFloat(document.getElementById('unitPriceInput').value)||0;
+  const prev=document.getElementById('unitPreview');
+  if(a>0&&u>0){
+    prev.style.display='block';
+    document.getElementById('prevArea').textContent=a.toLocaleString()+'㎡';
+    document.getElementById('prevUnit').textContent=(u/10000).toFixed(0)+'만원';
+    document.getElementById('prevTotal').textContent='₩'+(a*u/100000000).toFixed(2)+'억';
+  } else {
+    prev.style.display='none';
+  }
+}
+function calcSign(){
+  const v=parseFloat(document.getElementById('signAmt').value)||0;
+  const p=document.getElementById('signPreview');
+  const a2=document.getElementById('signAmt2');
+  if(v>0){p.style.display='block';a2.textContent='₩ '+(v/10000).toFixed(0)+'만원 ('+v.toLocaleString()+'원)';}
+  else p.style.display='none';
+}
+
+/* Modals */
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+function openProjectModal(title,sub){
+  document.getElementById('mProjTitle').textContent=title;
+  document.getElementById('mProjSub').textContent=sub;
+  document.getElementById('mProjBody').innerHTML=`
+    <div class="g2" style="margin-bottom:12px">
+      <div class="fg"><label class="fl">현장 상태</label><div style="background:#f8fafc;border-radius:8px;padding:10px;font-size:13px">기존 마감재 있음 · RC조 · 2.8m 층고</div></div>
+      <div class="fg"><label class="fl">리스크 등급</label><div style="background:#fef2f2;border-radius:8px;padding:10px;font-size:13px;font-weight:700;color:#dc2626">중 — 전기 증설 검토 필요</div></div>
+    </div>
+    <div class="unit-price-box" style="margin-bottom:12px">
+      <div style="font-size:12px;font-weight:700;color:#1d4ed8;margin-bottom:6px">📐 면적단가 정보</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;font-size:13px">
+        <div><b>210㎡</b><div style="font-size:10px;color:#64748b;margin-top:1px">기준 면적</div></div>
+        <div><b style="color:#2563eb">42만원/㎡</b><div style="font-size:10px;color:#64748b;margin-top:1px">단가</div></div>
+        <div><b>₩88,200,000</b><div style="font-size:10px;color:#64748b;margin-top:1px">기준 총액</div></div>
+      </div>
+    </div>
+    <div style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:8px;padding:10px;margin-bottom:12px;font-size:13px">
+      <div style="font-weight:700;color:#7c3aed;margin-bottom:4px">🔒 본사 확정 항목</div>
+      <div style="display:flex;justify-content:space-between"><span style="color:#64748b">간판 공사비</span><b style="color:#7c3aed">₩ 3,500,000 (파트너사 수정 불가)</b></div>
+    </div>
+    <div class="fg"><label class="fl">추가비용 발생 조건</label><div style="background:#fffbeb;border-radius:8px;padding:10px;font-size:13px;color:#92400e;line-height:1.7">철거 후 누수 발견 시 별도 · 전기 증설 필요 시 별도</div></div>
+    <div class="sdiv"><div class="sdiv-line"></div><div class="sdiv-label">입찰 현황</div><div class="sdiv-line"></div></div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px"><span>제출 완료</span><b>7 / 7 개사</b></div>
+    <div class="prog" style="height:7px;margin-bottom:12px"><div class="prog-bar" style="width:100%;background:#16a34a"></div></div>
+    <div class="alert alert-b" style="font-size:12px">검수 완료 견적 3건이 고객 공개 대기 중입니다.</div>`;
+  document.getElementById('mProjFoot').innerHTML=`
+    <button class="btn btn-o btn-sm" onclick="closeModal('modalProject')">닫기</button>
+    <button class="btn btn-p btn-sm" onclick="closeModal('modalProject');navTo('pg-compare-admin')">견적 비교 보기</button>`;
+  openModal('modalProject');
+}
+function openPartnerModal(name){
+  document.getElementById('mPartTitle').textContent=name+' — 상세';
+  document.getElementById('mPartBody').innerHTML=`
+    <div class="g2" style="margin-bottom:12px">
+      <div><div class="fg"><label class="fl">등급</label><span class="badge b-purple">A+</span></div><div class="fg"><label class="fl">전문 공종</label><div style="font-size:13px;font-weight:600">오피스 / 상업</div></div></div>
+      <div><div class="fg"><label class="fl">응찰/낙찰률</label><div style="font-size:13px;font-weight:600">91% / 38%</div></div><div class="fg"><label class="fl">만족도</label><div style="font-size:13px;font-weight:600;color:#f59e0b">★ 4.8</div></div></div>
+    </div>
+    <div class="sdiv"><div class="sdiv-line"></div><div class="sdiv-label">최근 시공 실적</div><div class="sdiv-line"></div></div>
+    <table class="tbl"><thead><tr><th>프로젝트</th><th>금액</th><th>결과</th></tr></thead>
+    <tbody><tr><td>판교 IT사무실</td><td>93,200,000</td><td><span class="badge b-purple">시공중</span></td></tr>
+    <tr><td>홍대 베이커리</td><td>41,500,000</td><td><span class="badge b-green">완료</span></td></tr></tbody></table>`;
+  openModal('modalPartner');
+}
+function openBidModal(){openModal('modalBid')}
+
+function saveKakao(){
+  document.getElementById('kakaoStatus').textContent='연동됨';
+  document.getElementById('kakaoStatus').className='badge b-green';
+  showToast('✅ 알림톡 API 설정이 저장되었습니다!');
+}
+
+/* Toast */
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.style.transform='translateY(0)';
+  t.style.opacity='1';
+  setTimeout(()=>{t.style.transform='translateY(60px)';t.style.opacity='0';},3000);
+}
+
+/* Modal close on bg */
+document.querySelectorAll('.modal-bg').forEach(bg=>{
+  bg.addEventListener('click',e=>{if(e.target===bg)bg.classList.remove('open');});
+});
+document.getElementById('lockScreen').addEventListener('click',e=>{
+  if(e.target===document.getElementById('lockScreen'))cancelLock();
+});
+
+/* Init */
+buildCostRows();
+loginRole('admin');
+</script>
+</body>
+</html>
